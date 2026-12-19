@@ -1,173 +1,314 @@
 import SwiftUI
 import JiugongCore
 
-// MARK: - 色彩與字體：夜墨底、香檳金、月光藍、餘燼紅
-
-enum Theme {
-    static let bg0 = Color(red: 0.055, green: 0.059, blue: 0.102)
-    static let bg1 = Color(red: 0.102, green: 0.086, blue: 0.172)
-    static let gold = Color(red: 0.851, green: 0.722, blue: 0.447)
-    static let ivory = Color(red: 0.929, green: 0.902, blue: 0.839)
-    static let mist = Color(red: 0.561, green: 0.541, blue: 0.620)
-    static let moon = Color(red: 0.624, green: 0.718, blue: 0.788)
-    static let ember = Color(red: 0.780, green: 0.420, blue: 0.380)
-
-    static func color(_ v: Verdict) -> Color {
-        switch v {
-        case .good: return gold
-        case .neutral: return moon
-        case .bad: return ember
-        }
-    }
-
-    static func serif(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
-        .system(size: size, weight: weight, design: .serif)
+extension Color {
+    init(hex: UInt32, alpha: Double = 1) {
+        self.init(.sRGB,
+                  red: Double((hex >> 16) & 0xFF) / 255,
+                  green: Double((hex >> 8) & 0xFF) / 255,
+                  blue: Double(hex & 0xFF) / 255,
+                  opacity: alpha)
     }
 }
 
-// MARK: - 背景：漸層夜空 + 固定星點
+/// 晨紙 × 墨印 × 信號色塊：明亮護眼的淺色幾何視覺系統。
+enum Z {
+    /// 溫潤暖白紙底
+    static let bg = Color(hex: 0xF1EFE7)
+    /// 純白主卡片
+    static let panel = Color(hex: 0xFFFFFF)
+    /// 卡片內次要凹槽／輸入底
+    static let panel2 = Color(hex: 0xF6F5EE)
+    /// 結構細邊線
+    static let line = Color(hex: 0xDEDCD2)
+    /// 深碳墨主文字
+    static let text = Color(hex: 0x16171D)
+    /// 亮色塊上的深墨字
+    static let ink = Color(hex: 0x16171D)
+    /// 深色塊上的白字
+    static let paper = Color(hex: 0xFFFFFF)
+    /// 次要灰字
+    static let dim = Color(hex: 0x6D6F7B)
 
-struct Backdrop: View {
+    /// 螢光黃綠：僅用作實心色塊（選中分頁、主按鈕、日運頂欄），絕不當白底文字色
+    static let lime = Color(hex: 0xD4FF2A)
+    static let yellow = Color(hex: 0xE89D00)
+    static let yellowFill = Color(hex: 0xF7B519)
+    static let orange = Color(hex: 0xF25818)
+    static let pink = Color(hex: 0xE62262)
+    static let red = Color(hex: 0xD92B38)
+    static let cyan = Color(hex: 0x009BB8)
+    static let blue = Color(hex: 0x2962F6)
+    static let violet = Color(hex: 0x7A42F4)
+    static let mint = Color(hex: 0x0FA674)
+    static let green = Color(hex: 0x179B48)
+    static let greenFill = Color(hex: 0x24C35E)
+
+    static func typeColor(_ n: Int) -> Color {
+        switch Num.r9(n) {
+        case 1: return cyan
+        case 2: return pink
+        case 3: return orange
+        case 4: return violet
+        case 5: return blue
+        case 6: return yellow
+        case 7: return green
+        case 8: return red
+        default: return mint
+        }
+    }
+
+    /// 壓縮粗斜體數字與標號
+    static func display(_ size: CGFloat) -> Font {
+        .system(size: size, weight: .black).width(.compressed).italic()
+    }
+
+    static func condensed(_ size: CGFloat, _ weight: Font.Weight = .heavy) -> Font {
+        .system(size: size, weight: weight).width(.condensed)
+    }
+
+    static func mono(_ size: CGFloat, _ weight: Font.Weight = .bold) -> Font {
+        .system(size: size, weight: weight, design: .monospaced)
+    }
+
+    static func heavy(_ size: CGFloat) -> Font {
+        .system(size: size, weight: .black)
+    }
+}
+
+extension Verdict {
+    /// 白底上清晰高對比的文字與線條色
+    var color: Color {
+        switch self {
+        case .good: return Z.green
+        case .bad: return Z.pink
+        case .neutral: return Z.yellow
+        }
+    }
+
+    /// 徽章實心色塊底色
+    var badgeFill: Color {
+        switch self {
+        case .good: return Z.greenFill
+        case .bad: return Z.pink
+        case .neutral: return Z.yellowFill
+        }
+    }
+
+    var badgeText: Color {
+        switch self {
+        case .good, .neutral: return Z.ink
+        case .bad: return Z.paper
+        }
+    }
+
+    func glyph(_ lang: Lang) -> String { lang == .zh ? rawValue : mark }
+}
+
+extension Element {
+    var color: Color {
+        switch self {
+        case .metal: return Color(hex: 0x7E808F)
+        case .wood: return Z.mint
+        case .water: return Z.blue
+        case .fire: return Z.orange
+        case .earth: return Color(hex: 0xB88224)
+        }
+    }
+}
+
+extension Lang {
+    var locale: Locale {
+        switch self {
+        case .zh: return Locale(identifier: "zh_Hant_TW")
+        case .en: return Locale(identifier: "en_GB")
+        case .es: return Locale(identifier: "es_ES")
+        case .it: return Locale(identifier: "it_IT")
+        }
+    }
+
+    var shortLabel: String {
+        switch self {
+        case .zh: return "中文"
+        case .en: return "EN"
+        case .es: return "ES"
+        case .it: return "IT"
+        }
+    }
+}
+
+// MARK: - 幾何造型
+
+struct CutCornerShape: Shape {
+    var tl: CGFloat = 0
+    var tr: CGFloat = 0
+    var br: CGFloat = 0
+    var bl: CGFloat = 0
+
+    static func zzz(_ c: CGFloat = 16) -> CutCornerShape { CutCornerShape(tl: 0, tr: c, br: 0, bl: c) }
+
+    func path(in r: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: r.minX + tl, y: r.minY))
+        p.addLine(to: CGPoint(x: r.maxX - tr, y: r.minY))
+        p.addLine(to: CGPoint(x: r.maxX, y: r.minY + tr))
+        p.addLine(to: CGPoint(x: r.maxX, y: r.maxY - br))
+        p.addLine(to: CGPoint(x: r.maxX - br, y: r.maxY))
+        p.addLine(to: CGPoint(x: r.minX + bl, y: r.maxY))
+        p.addLine(to: CGPoint(x: r.minX, y: r.maxY - bl))
+        p.addLine(to: CGPoint(x: r.minX, y: r.minY + tl))
+        p.closeSubpath()
+        return p
+    }
+}
+
+struct Parallelogram: Shape {
+    var slant: CGFloat = 8
+
+    func path(in r: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: r.minX + slant, y: r.minY))
+        p.addLine(to: CGPoint(x: r.maxX, y: r.minY))
+        p.addLine(to: CGPoint(x: r.maxX - slant, y: r.maxY))
+        p.addLine(to: CGPoint(x: r.minX, y: r.maxY))
+        p.closeSubpath()
+        return p
+    }
+}
+
+// MARK: - 底紋與背景
+
+struct HalftoneField: View {
+    var color: Color = Z.ink.opacity(0.045)
+    var spacing: CGFloat = 12
+    var flip = false
+
     var body: some View {
-        ZStack {
-            LinearGradient(colors: [Theme.bg0, Theme.bg1, Theme.bg0], startPoint: .top, endPoint: .bottom)
-            StarField().opacity(0.55)
-            RadialGradient(colors: [Theme.gold.opacity(0.08), .clear], center: .top, startRadius: 10, endRadius: 420)
+        Canvas { ctx, size in
+            guard size.width > 0, size.height > 0 else { return }
+            let cols = Int(size.width / spacing) + 2
+            let rows = Int(size.height / spacing) + 2
+            for r in 0..<rows {
+                for c in 0..<cols {
+                    let x = CGFloat(c) * spacing + (r % 2 == 0 ? 0 : spacing / 2)
+                    let y = CGFloat(r) * spacing
+                    var t = (x / size.width) * 0.65 + (1 - y / size.height) * 0.35
+                    if flip { t = 1 - t }
+                    let rad = spacing * 0.44 * t * t
+                    if rad < 0.35 { continue }
+                    ctx.fill(Path(ellipseIn: CGRect(x: x - rad, y: y - rad, width: rad * 2, height: rad * 2)),
+                             with: .color(color))
+                }
+            }
+        }
+        .drawingGroup()
+        .allowsHitTesting(false)
+    }
+}
+
+struct HazardStripes: View {
+    var a: Color = Z.yellow
+    var b: Color = Z.ink
+    var width: CGFloat = 10
+    var phase: CGFloat = 0
+
+    var body: some View {
+        Canvas { ctx, size in
+            ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(b))
+            var x: CGFloat = -size.height + phase
+            while x < size.width + size.height {
+                var p = Path()
+                p.move(to: CGPoint(x: x, y: size.height))
+                p.addLine(to: CGPoint(x: x + size.height, y: 0))
+                p.addLine(to: CGPoint(x: x + size.height + width, y: 0))
+                p.addLine(to: CGPoint(x: x + width, y: size.height))
+                p.closeSubpath()
+                ctx.fill(p, with: .color(a))
+                x += width * 2
+            }
+        }
+        .drawingGroup()
+        .allowsHitTesting(false)
+    }
+}
+
+struct ZBackground: View {
+    var accent: Color = Z.blue
+
+    var body: some View {
+        GeometryReader { g in
+            ZStack(alignment: .topLeading) {
+                Z.bg
+                Parallelogram(slant: g.size.height * 0.26)
+                    .fill(LinearGradient(colors: [accent.opacity(0.09), accent.opacity(0.0)],
+                                         startPoint: .top, endPoint: .bottom))
+                    .frame(width: g.size.width * 0.58)
+                    .offset(x: g.size.width * 0.50)
+                HalftoneField(color: Z.ink.opacity(0.04), spacing: 13)
+                    .frame(width: g.size.width, height: g.size.height * 0.30)
+            }
         }
         .ignoresSafeArea()
     }
 }
 
-struct StarField: View {
-    var body: some View {
-        Canvas { ctx, size in
-            var seed: UInt64 = 20260817
-            func next() -> Double {
-                seed = seed &* 6364136223846793005 &+ 1442695040888963407
-                return Double(seed >> 33) / Double(UInt64(1) << 31)
+// MARK: - 卡片與動效
+
+struct ZPanel: ViewModifier {
+    var accent: Color = Z.lime
+    var cut: CGFloat = 16
+    var padding: CGFloat = 16
+
+    func body(content: Content) -> some View {
+        content
+            .padding(padding)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                CutCornerShape.zzz(cut)
+                    .fill(Z.panel)
+                    .shadow(color: Color.black.opacity(0.055), radius: 12, x: 0, y: 4)
+            )
+            .overlay(CutCornerShape.zzz(cut).stroke(Z.line.opacity(0.85), lineWidth: 1))
+            .overlay(alignment: .topLeading) {
+                Rectangle().fill(accent).frame(width: 36, height: 3.5)
             }
-            for _ in 0..<90 {
-                let x = CGFloat(next()) * size.width, y = CGFloat(next()) * size.height
-                let r = CGFloat(0.4 + next() * 1.1)
-                let a = 0.15 + next() * 0.6
-                ctx.fill(Path(ellipseIn: CGRect(x: x, y: y, width: r, height: r)), with: .color(Theme.ivory.opacity(a)))
-            }
-        }
     }
 }
 
-// MARK: - 卡片
+struct PopIn: ViewModifier {
+    var delay: Double = 0
+    @State private var on = false
 
-struct CardStyle: ViewModifier {
     func body(content: Content) -> some View {
         content
-            .padding(18)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Color.white.opacity(0.035)))
-            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(Theme.gold.opacity(0.18), lineWidth: 0.8))
+            .opacity(on ? 1 : 0)
+            .offset(y: on ? 0 : 12)
+            .scaleEffect(on ? 1 : 0.97)
+            .onAppear {
+                withAnimation(.spring(response: 0.42, dampingFraction: 0.80).delay(delay)) { on = true }
+            }
     }
 }
 
 extension View {
-    func card() -> some View { modifier(CardStyle()) }
-}
+    func zPanel(_ accent: Color = Z.lime, cut: CGFloat = 16, padding: CGFloat = 16) -> some View {
+        modifier(ZPanel(accent: accent, cut: cut, padding: padding))
+    }
 
-struct SectionTitle: View {
-    let title: String
-    var sub: String? = nil
-    var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Text(title).font(Theme.serif(13, .semibold)).tracking(4).foregroundColor(Theme.gold)
-            if let sub = sub { Text(sub).font(.system(size: 12)).foregroundColor(Theme.mist) }
-            Spacer()
-        }
-        .padding(.top, 6)
+    func popIn(_ delay: Double = 0) -> some View {
+        modifier(PopIn(delay: delay))
+    }
+
+    func skew(_ k: CGFloat = -0.14) -> some View {
+        transformEffect(CGAffineTransform(a: 1, b: 0, c: k, d: 1, tx: 0, ty: 0))
     }
 }
 
-struct PageHeader: View {
-    let title: String
-    let sub: String
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(title).font(Theme.serif(34, .medium)).foregroundColor(Theme.ivory)
-            Text(sub).font(.system(size: 13)).tracking(1).foregroundColor(Theme.mist)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, 8)
+struct PressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .offset(y: configuration.isPressed ? 1.5 : 0)
+            .animation(.spring(response: 0.22, dampingFraction: 0.68), value: configuration.isPressed)
     }
-}
-
-/// 宮位小圓章
-struct PalaceSeal: View {
-    let palace: Int
-    var color: Color = Theme.gold
-    var size: CGFloat = 44
-    var body: some View {
-        ZStack {
-            Circle().stroke(color.opacity(0.6), lineWidth: 0.8)
-            Circle().inset(by: 4).stroke(color.opacity(0.2), lineWidth: 0.6)
-            Text("\(palace)").font(Theme.serif(size * 0.42, .medium)).foregroundColor(color)
-        }
-        .frame(width: size, height: size)
-    }
-}
-
-/// 一列的緊湊顯示：宮章 + 標題 + 判讀
-struct RowLine: View {
-    let row: Row
-    var caption: String? = nil
-    var body: some View {
-        HStack(spacing: 14) {
-            PalaceSeal(palace: row.palace, color: Theme.color(row.reading.verdict), size: 40)
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 6) {
-                    Text("\(row.palace)宮 · \(Lore.name(row.palace))").font(Theme.serif(16)).foregroundColor(Theme.ivory)
-                    if let caption = caption {
-                        Text(caption).font(.system(size: 11)).foregroundColor(Theme.mist)
-                    }
-                }
-                Text("\(row.reading.verdict.label)\(row.reading.result)「\(Lore.name(row.reading.result))」 因\(row.reading.cause)「\(Lore.name(row.reading.cause))」")
-                    .font(.system(size: 12.5))
-                    .foregroundColor(Theme.color(row.reading.verdict))
-            }
-            Spacer(minLength: 0)
-            Image(systemName: "chevron.right").font(.system(size: 11)).foregroundColor(Theme.mist.opacity(0.6))
-        }
-        .padding(.vertical, 6)
-        .contentShape(Rectangle())
-    }
-}
-
-struct Hairline: View {
-    var body: some View { Rectangle().fill(Theme.gold.opacity(0.12)).frame(height: 0.6) }
-}
-
-// MARK: - 日期工具
-
-struct Today {
-    let y: Int, m: Int, d: Int, weekday: Int
-    static func now() -> Today {
-        let cal = Calendar(identifier: .gregorian)
-        let c = cal.dateComponents([.year, .month, .day, .weekday], from: Date())
-        return Today(y: c.year ?? 2026, m: c.month ?? 1, d: c.day ?? 1, weekday: c.weekday ?? 1)
-    }
-    var weekdayText: String { ["日", "一", "二", "三", "四", "五", "六"][(weekday - 1) % 7] }
-}
-
-extension BirthDate {
-    init(date: Date) {
-        let c = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: date)
-        self.init(year: c.year ?? 2000, month: c.month ?? 1, day: c.day ?? 1)
-    }
-    var date: Date {
-        Calendar(identifier: .gregorian).date(from: DateComponents(year: year, month: month, day: day)) ?? Date()
-    }
-}
-
-/// 打開詳情用的包裝（同一個 index 可能來自不同的盤）
-struct RowPick: Identifiable {
-    let id = UUID()
-    let title: String
-    let row: Row
 }

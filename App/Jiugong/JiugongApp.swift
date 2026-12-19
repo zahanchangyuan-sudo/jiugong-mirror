@@ -1,185 +1,432 @@
 import SwiftUI
-import UIKit
 import JiugongCore
 
 @main
 struct JiugongApp: App {
-    @StateObject private var store = Store()
-
-    init() {
-        let a = UITabBarAppearance()
-        a.configureWithTransparentBackground()
-        a.backgroundColor = UIColor(red: 0.05, green: 0.05, blue: 0.09, alpha: 0.94)
-        a.shadowColor = UIColor(red: 0.85, green: 0.72, blue: 0.45, alpha: 0.18)
-        UITabBar.appearance().standardAppearance = a
-        UITabBar.appearance().scrollEdgeAppearance = a
-    }
+    @StateObject private var state = AppState()
 
     var body: some Scene {
         WindowGroup {
             RootView()
-                .environmentObject(store)
-                .preferredColorScheme(.dark)
-        }
-    }
-}
-
-final class Store: ObservableObject {
-    @Published var birth: BirthDate? {
-        didSet { save() }
-    }
-
-    init() {
-        let d = UserDefaults.standard
-        let y = d.integer(forKey: "birth.y")
-        if y > 0 {
-            birth = BirthDate(year: y, month: d.integer(forKey: "birth.m"), day: d.integer(forKey: "birth.d"))
-        }
-    }
-
-    var destiny: Destiny? { birth.map { Destiny($0) } }
-
-    private func save() {
-        let d = UserDefaults.standard
-        if let b = birth {
-            d.set(b.year, forKey: "birth.y"); d.set(b.month, forKey: "birth.m"); d.set(b.day, forKey: "birth.d")
-        } else {
-            d.removeObject(forKey: "birth.y")
+                .environmentObject(state)
+                .preferredColorScheme(.light)
+                .tint(Z.ink)
         }
     }
 }
 
 struct RootView: View {
-    @EnvironmentObject var store: Store
+    @EnvironmentObject var state: AppState
 
     var body: some View {
         ZStack {
-            Backdrop()
-            if let d = store.destiny {
-                TabView {
-                    TodayView(destiny: d)
-                        .tabItem { Label("今日", systemImage: "sun.and.horizon") }
-                    ChartView(destiny: d)
-                        .tabItem { Label("命盤", systemImage: "circle.grid.cross") }
-                    FlowView(destiny: d)
-                        .tabItem { Label("運程", systemImage: "wave.3.right") }
-                    SynastryView(destiny: d)
-                        .tabItem { Label("合盤", systemImage: "circle.circle") }
-                    LoreView()
-                        .tabItem { Label("宮義", systemImage: "book.closed") }
-                }
-                .tint(Theme.gold)
+            Z.bg.ignoresSafeArea()
+            if let owner = state.owner {
+                MainView(owner: owner)
+                    .id("\(owner.birth.year)-\(owner.birth.month)-\(owner.birth.day)")
+                    .transition(.opacity)
             } else {
-                OnboardingView()
+                RegisterView()
+                    .transition(.opacity)
             }
         }
     }
 }
 
-// MARK: - 首次啟動
+enum Tab: Int, CaseIterable, Hashable {
+    case today, chart, fortune, sync, settings
 
-struct OnboardingView: View {
-    @EnvironmentObject var store: Store
-    @State private var date = BirthDate(year: 2000, month: 1, day: 1).date
-    @State private var appear = false
-
-    var body: some View {
-        VStack(spacing: 28) {
-            Spacer()
-            WheelGlyph().frame(width: 120, height: 120).opacity(appear ? 1 : 0).scaleEffect(appear ? 1 : 0.9)
-            VStack(spacing: 10) {
-                Text("九宮鏡").font(Theme.serif(40, .medium)).tracking(8).foregroundColor(Theme.ivory)
-                Text("以生辰為鏡，照見十二宮").font(Theme.serif(15)).tracking(2).foregroundColor(Theme.mist)
-            }
-            BirthPicker(date: $date)
-            Button {
-                withAnimation(.easeInOut) { store.birth = BirthDate(date: date) }
-            } label: {
-                Text("排　盤").font(Theme.serif(17, .medium)).tracking(6)
-                    .foregroundColor(Theme.bg0)
-                    .frame(maxWidth: .infinity).padding(.vertical, 15)
-                    .background(Capsule().fill(Theme.gold))
-            }
-            .padding(.horizontal, 36)
-            Spacer()
-            Text("僅供娛樂與自我覺察").font(.system(size: 11)).foregroundColor(Theme.mist.opacity(0.7))
+    func title(_ t: T) -> String {
+        switch self {
+        case .today: return t("今日", "Today", "Hoy", "Oggi")
+        case .chart: return t("命盤", "Chart", "Carta", "Carta")
+        case .fortune: return t("運程", "Fortune", "Destino", "Sorte")
+        case .sync: return t("合盤", "Synastry", "Sinastría", "Sinastria")
+        case .settings: return t("設定", "Settings", "Ajustes", "Impost.")
         }
-        .padding()
-        .onAppear { withAnimation(.easeOut(duration: 1.2)) { appear = true } }
+    }
+
+    var icon: String {
+        ["sun.max.fill", "square.stack.3d.up.fill", "timeline.selection", "person.2.fill", "slider.horizontal.3"][rawValue]
     }
 }
 
-struct BirthPicker: View {
-    @Binding var date: Date
+struct MainView: View {
+    @EnvironmentObject var state: AppState
+    let owner: Profile
+    @State private var tab: Tab = .today
+    @State private var loaded: Set<Tab> = [.today]
+
     var body: some View {
-        DatePicker("生日", selection: $date, in: range, displayedComponents: .date)
-            .datePickerStyle(.wheel)
-            .labelsHidden()
-            .environment(\.locale, Locale(identifier: "zh_Hant_TW"))
-            .colorScheme(.dark)
-    }
-    private var range: ClosedRange<Date> {
-        BirthDate(year: 1900, month: 1, day: 1).date...BirthDate(year: 2100, month: 12, day: 31).date
+        let destiny = owner.destiny
+        let accent = Z.typeColor(destiny.lifeNumber)
+        ZStack(alignment: .bottom) {
+            ZBackground(accent: accent)
+
+            ZStack {
+                if loaded.contains(.today) { TodayView(owner: owner, destiny: destiny).tabLayer(tab == .today) }
+                if loaded.contains(.chart) { ChartScreen(owner: owner, destiny: destiny).tabLayer(tab == .chart) }
+                if loaded.contains(.fortune) { FortuneView(destiny: destiny).tabLayer(tab == .fortune) }
+                if loaded.contains(.sync) { SyncView(destiny: destiny).tabLayer(tab == .sync) }
+                if loaded.contains(.settings) { SettingsView(owner: owner, destiny: destiny).tabLayer(tab == .settings) }
+            }
+            .transaction { $0.animation = nil }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+            ZTabBar(selection: Binding(get: { tab }, set: { next in
+                dismissKeyboard()
+                loaded.insert(next)
+                tab = next
+            }))
+        }
     }
 }
 
-/// 小型裝飾輪盤（首頁用）
-struct WheelGlyph: View {
+private extension View {
+    func tabLayer(_ active: Bool) -> some View {
+        self
+            .opacity(active ? 1 : 0)
+            .allowsHitTesting(active)
+            .accessibilityHidden(!active)
+            .zIndex(active ? 1 : 0)
+    }
+}
+
+struct ZTabBar: View {
+    @EnvironmentObject var state: AppState
+    @Binding var selection: Tab
+    @Namespace private var ns
+
+    private let barShape = CutCornerShape.zzz(14)
+
     var body: some View {
-        Canvas { ctx, size in
-            let c = CGPoint(x: size.width / 2, y: size.height / 2)
-            let R = min(size.width, size.height) / 2 - 1
-            for (r, op) in [(R, 0.8), (R * 0.93, 0.35), (R * 0.5, 0.6)] {
-                ctx.stroke(Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2)),
-                           with: .color(Theme.gold.opacity(op)), lineWidth: 1)
+        HStack(spacing: 2) {
+            ForEach(Tab.allCases, id: \.self) { t in
+                tabButton(t)
             }
-            for k in 0..<12 {
-                let a = Double(k) * .pi / 6
-                var p = Path()
-                p.move(to: CGPoint(x: c.x + CGFloat(cos(a)) * R * 0.82, y: c.y + CGFloat(sin(a)) * R * 0.82))
-                p.addLine(to: CGPoint(x: c.x + CGFloat(cos(a)) * R * 0.93, y: c.y + CGFloat(sin(a)) * R * 0.93))
-                ctx.stroke(p, with: .color(Theme.gold.opacity(0.8)), lineWidth: 1)
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 7)
+        .background {
+            barShape
+                .fill(.ultraThinMaterial)
+                .overlay(barShape.fill(Z.paper.opacity(0.76)))
+                .shadow(color: Color.black.opacity(0.12), radius: 14, x: 0, y: 5)
+        }
+        .overlay {
+            barShape.stroke(Z.ink.opacity(0.14), lineWidth: 1.1)
+        }
+        .padding(.horizontal, 16)
+        .padding(.bottom, 8)
+    }
+
+    private func tabButton(_ tab: Tab) -> some View {
+        let on = tab == selection
+        return Button {
+            guard tab != selection else { return }
+            Haptics.tap()
+            withAnimation(.spring(response: 0.30, dampingFraction: 0.82)) { selection = tab }
+        } label: {
+            VStack(spacing: 2.5) {
+                Image(systemName: tab.icon)
+                    .font(.system(size: 15, weight: .bold))
+                Text(tab.title(state.t))
+                    .font(.system(size: 10.5, weight: .black))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.65)
             }
-            for i in -1...1 {
-                for j in -1...1 {
-                    let s: CGFloat = (i == 0 && j == 0) ? 5 : 3.4
-                    let x = c.x + CGFloat(i) * R * 0.2, y = c.y + CGFloat(j) * R * 0.2
-                    ctx.fill(Path(ellipseIn: CGRect(x: x - s / 2, y: y - s / 2, width: s, height: s)), with: .color(Theme.gold))
+            .padding(.horizontal, 6)
+            .foregroundColor(on ? Z.ink : Z.dim)
+            .frame(maxWidth: .infinity)
+            .frame(height: 44)
+            .contentShape(Rectangle())
+            .background {
+                if on {
+                    Parallelogram(slant: 8)
+                        .fill(Z.lime)
+                        .matchedGeometryEffect(id: "tab", in: ns)
+                        .shadow(color: Z.lime.opacity(0.42), radius: 5, x: 0, y: 2)
                 }
             }
         }
+        .buttonStyle(.plain)
     }
 }
 
-// MARK: - 設定
+// MARK: - 首次註冊與揭曉儀式
 
-struct SettingsView: View {
-    @EnvironmentObject var store: Store
-    @Environment(\.dismiss) private var dismiss
-    @State private var date = Date()
+struct RegisterView: View {
+    @EnvironmentObject var state: AppState
+    @State private var name = ""
+    @State private var date = Calendar(identifier: .gregorian).date(from: DateComponents(year: 2000, month: 1, day: 1)) ?? Date()
+    @State private var reveal: Profile?
 
     var body: some View {
+        let t = state.t
         ZStack {
-            Backdrop()
-            VStack(spacing: 24) {
-                Capsule().fill(Theme.mist.opacity(0.4)).frame(width: 40, height: 4).padding(.top, 10)
-                Text("修改生辰").font(Theme.serif(22, .medium)).foregroundColor(Theme.ivory)
-                BirthPicker(date: $date)
-                Button {
-                    store.birth = BirthDate(date: date)
-                    dismiss()
-                } label: {
-                    Text("重新排盤").font(Theme.serif(16, .medium)).tracking(4).foregroundColor(Theme.bg0)
-                        .frame(maxWidth: .infinity).padding(.vertical, 14)
-                        .background(Capsule().fill(Theme.gold))
+            ZBackground(accent: Z.blue)
+                .onTapGesture { dismissKeyboard() }
+
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 16) {
+                    DialCrest(size: 96)
+                        .padding(.top, 16)
+                        .popIn()
+
+                    VStack(spacing: 6) {
+                        Text(t("九宮鏡", "NINE & TWELVE", "NUEVE Y DOCE", "NOVE E DODICI"))
+                            .font(.system(size: 38, weight: .black))
+                            .foregroundColor(Z.text)
+                        Text(t("九型人格 × 十二宮命盤", "Enneagram × Twelve-Palace Reading", "Eneagrama × Carta de Doce Palacios", "Enneagramma × Carta dei Dodici Palazzi"))
+                            .font(.system(size: 14, weight: .heavy))
+                            .foregroundColor(Z.green)
+                    }
+                    .popIn(0.05)
+
+                    LangPicker()
+                        .popIn(0.10)
+
+                    VStack(alignment: .leading, spacing: 14) {
+                        SectionHeader(title: t("稱呼", "Name", "Nombre", "Nome"), accent: Z.green)
+                        ZTextField(placeholder: t("你的名字（可留空）", "Your name (optional)", "Tu nombre (opcional)", "Il tuo nome (facoltativo)"),
+                                   text: $name)
+                        SectionHeader(title: t("出生日期（西曆）", "Date of birth", "Fecha de nacimiento", "Data di nascita"), accent: Z.yellow)
+                        BirthWheel(date: $date, lang: state.lang)
+                    }
+                    .zPanel(Z.lime)
+                    .popIn(0.14)
+
+                    ZButton(title: t("開始排盤", "Decode Chart", "Ver Carta", "Apri Carta")) {
+                        withAnimation(.easeOut(duration: 0.2)) {
+                            reveal = Profile(name: name, date: date)
+                        }
+                    }
+                    .popIn(0.18)
                 }
-                .padding(.horizontal, 30)
-                Text("所有資料只存在這台手機上。\n命理內容僅供娛樂與自我覺察參考。")
-                    .font(.system(size: 12)).multilineTextAlignment(.center).foregroundColor(Theme.mist)
-                Spacer()
+                .padding(.horizontal, 18)
+                .padding(.bottom, 40)
             }
-            .padding()
+            .scrollDismissesKeyboard(.immediately)
+
+            if let r = reveal {
+                RevealView(profile: r) {
+                    Haptics.success()
+                    withAnimation(.easeInOut(duration: 0.30)) { state.owner = r }
+                }
+                .transition(.opacity)
+                .zIndex(2)
+            }
         }
-        .onAppear { if let b = store.birth { date = b.date } }
+    }
+}
+
+struct LangPicker: View {
+    @EnvironmentObject var state: AppState
+
+    var body: some View {
+        HStack(spacing: 6) {
+            ForEach(Lang.available, id: \.self) { l in
+                let on = l == state.lang
+                Button {
+                    Haptics.tap()
+                    withAnimation(.easeOut(duration: 0.2)) { state.lang = l }
+                } label: {
+                    Text(verbatim: l.shortLabel)
+                        .font(.system(size: 14, weight: .black))
+                        .foregroundColor(on ? Z.paper : Z.dim)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 7)
+                        .background(Parallelogram(slant: 6).fill(on ? Z.ink : Z.panel))
+                        .overlay(Parallelogram(slant: 6).stroke(on ? Color.clear : Z.line, lineWidth: 1))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+}
+
+/// 揭曉儀式：只顯示西曆出生年月日與靈數、九型人格（不顯示三柱數字）。
+struct RevealView: View {
+    @EnvironmentObject var state: AppState
+    let profile: Profile
+    var onDone: () -> Void
+
+    @State private var step = 0
+    @State private var flash = 0.0
+
+    var body: some View {
+        let t = state.t
+        let lang = state.lang
+        let d = profile.destiny
+        let type = Enneagram.type(forLifeNumber: d.lifeNumber)
+        let accent = Z.typeColor(type)
+        let parts: [(String, String)] = [
+            (t("年", "YEAR", "AÑO", "ANNO"), "\(profile.birth.year)"),
+            (t("月", "MONTH", "MES", "MESE"), "\(profile.birth.month)"),
+            (t("日", "DAY", "DÍA", "GIORNO"), "\(profile.birth.day)"),
+        ]
+
+        ZStack {
+            Z.bg.ignoresSafeArea()
+            HalftoneField(color: accent.opacity(0.12), spacing: 12)
+                .ignoresSafeArea()
+
+            VStack(spacing: 0) {
+                HStack {
+                    Spacer()
+                    Button {
+                        onDone()
+                    } label: {
+                        Text(t("略過", "Skip", "Saltar", "Salta"))
+                            .font(.system(size: 13, weight: .bold))
+                            .foregroundColor(Z.dim)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 6)
+                    }
+                }
+                .padding(.horizontal, 12)
+                .padding(.top, 8)
+
+                Spacer()
+                if step < 5 {
+                    VStack(alignment: .leading, spacing: 14) {
+                        Text(t("正在定盤…", "Decoding birth chart…", "Calculando carta…", "Lettura in corso…"))
+                            .font(.system(size: 13, weight: .heavy))
+                            .foregroundColor(Z.dim)
+                        HStack(spacing: 10) {
+                            ForEach(0..<3, id: \.self) { i in
+                                VStack(spacing: 4) {
+                                    Text(parts[i].0)
+                                        .font(.system(size: 11, weight: .heavy))
+                                        .foregroundColor(Z.dim)
+                                    Text(verbatim: step > i ? parts[i].1 : "····")
+                                        .font(Z.display(i == 0 ? 38 : 44))
+                                        .foregroundColor(step > i ? Z.text : Z.line)
+                                        .lineLimit(1)
+                                        .minimumScaleFactor(0.5)
+                                }
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 10)
+                                .background(CutCornerShape(tl: 0, tr: 10, br: 0, bl: 10).fill(Z.panel))
+                                .overlay(CutCornerShape(tl: 0, tr: 10, br: 0, bl: 10)
+                                    .stroke(step > i ? accent : Z.line, lineWidth: 1.5))
+                            }
+                        }
+                        if step > 3 {
+                            HStack {
+                                SkewTag(text: t.lifeNumber, bg: accent)
+                                Spacer()
+                                Text(verbatim: "\(d.lifeNumber)")
+                                    .font(Z.display(44))
+                                    .foregroundColor(accent)
+                            }
+                            .transition(.move(edge: .leading).combined(with: .opacity))
+                        }
+                    }
+                    .zPanel(accent)
+                    .padding(.horizontal, 20)
+                } else {
+                    VStack(spacing: 6) {
+                        ZStack {
+                            Text(verbatim: "\(type)")
+                                .font(Z.display(220))
+                                .foregroundColor(accent.opacity(0.18))
+                                .offset(x: 9, y: 9)
+                            Text(verbatim: "\(type)")
+                                .font(Z.display(220))
+                                .foregroundColor(accent)
+                        }
+                        .frame(height: 205)
+                        .transition(.scale(scale: 2.2).combined(with: .opacity))
+
+                        SkewTag(text: "\(t.lifeNumber) \(d.lifeNumber)  ·  \(Enneagram.label(type, lang: lang))", bg: Z.ink, size: 12)
+                        Text(Enneagram.name(type, lang: lang))
+                            .font(Z.heavy(lang == .zh ? 40 : 30))
+                            .foregroundColor(Z.text)
+                            .skew()
+                            .multilineTextAlignment(.center)
+                            .minimumScaleFactor(0.6)
+                            .padding(.top, 8)
+                        Text(Enneagram.tagline(type, lang: lang))
+                            .font(.system(size: 14, weight: .bold))
+                            .foregroundColor(accent)
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal, 24)
+                    }
+                }
+                Spacer()
+                if step >= 6 {
+                    ZButton(title: t("進入命盤", "Enter", "Entrar", "Entra"), color: accent) {
+                        onDone()
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 20)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+            }
+            Color.white.opacity(flash).ignoresSafeArea().allowsHitTesting(false)
+        }
+        .task {
+            for i in 1...4 {
+                try? await Task.sleep(nanoseconds: 280_000_000)
+                withAnimation(.spring(response: 0.34, dampingFraction: 0.75)) { step = i }
+                Haptics.tap()
+            }
+            try? await Task.sleep(nanoseconds: 380_000_000)
+            flash = 0.7
+            withAnimation(.spring(response: 0.38, dampingFraction: 0.65)) { step = 5 }
+            withAnimation(.easeOut(duration: 0.45)) { flash = 0 }
+            Haptics.heavy()
+            try? await Task.sleep(nanoseconds: 280_000_000)
+            withAnimation(.spring(response: 0.38, dampingFraction: 0.80)) { step = 6 }
+        }
+    }
+}
+
+struct ProfileEditor: View {
+    @EnvironmentObject var state: AppState
+    @Environment(\.dismiss) private var dismiss
+    @State private var name: String
+    @State private var date: Date
+
+    init(profile: Profile) {
+        _name = State(initialValue: profile.name)
+        _date = State(initialValue: profile.date)
+    }
+
+    var body: some View {
+        let t = state.t
+        ZStack {
+            ZBackground(accent: Z.yellow)
+                .onTapGesture { dismissKeyboard() }
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 16) {
+                    HStack(alignment: .top) {
+                        ScreenHeader(title: t("修改出生資料", "Edit Profile", "Editar Datos", "Modifica Dati"),
+                                     subtitle: t("更改名字或西曆出生日期", "Update name or birth date", "Actualizar nombre o fecha", "Aggiorna nome o data"),
+                                     accent: Z.yellow)
+                        Spacer()
+                        CloseButton { dismiss() }
+                    }
+                    VStack(alignment: .leading, spacing: 14) {
+                        SectionHeader(title: t("稱呼", "Name", "Nombre", "Nome"), accent: Z.green)
+                        ZTextField(placeholder: t("你的名字（可留空）", "Your name (optional)", "Tu nombre (opcional)", "Il tuo nome (facoltativo)"),
+                                   text: $name)
+                        SectionHeader(title: t("出生日期（西曆）", "Date of birth", "Fecha de nacimiento", "Data di nascita"), accent: Z.yellow)
+                        BirthWheel(date: $date, lang: state.lang)
+                    }
+                    .zPanel(Z.yellow)
+                    ZButton(title: t("儲存並更新命盤", "Save Changes", "Guardar", "Salva")) {
+                        var p = state.owner ?? Profile(name: name, date: date)
+                        p.name = name
+                        p.birth = BirthDate(date, calendar: Calendar(identifier: .gregorian))
+                        state.owner = p
+                        dismiss()
+                    }
+                }
+                .padding(18)
+            }
+            .scrollDismissesKeyboard(.immediately)
+        }
     }
 }

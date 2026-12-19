@@ -6,7 +6,14 @@ let package = Package(
     platforms: [.iOS(.v16), .macOS(.v13)],
     products: [.library(name: "JiugongCore", targets: ["JiugongCore"])],
     targets: [
-        .target(name: "JiugongCore"),
-        .testTarget(name: "JiugongCoreTests", dependencies: ["JiugongCore"]),
+        .target(
+            name: "JiugongCore",
+            swiftSettings: [.define("LOCALE_ALL")]
+        ),
+        .testTarget(
+            name: "JiugongCoreTests",
+            dependencies: ["JiugongCore"],
+            swiftSettings: [.define("LOCALE_ALL")]
+        ),
     ]
 )
