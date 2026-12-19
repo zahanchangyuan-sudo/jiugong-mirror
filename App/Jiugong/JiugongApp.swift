@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import JiugongCore
 
 @main
@@ -135,8 +136,8 @@ struct WheelGlyph: View {
             for k in 0..<12 {
                 let a = Double(k) * .pi / 6
                 var p = Path()
-                p.move(to: CGPoint(x: c.x + cos(a) * R * 0.82, y: c.y + sin(a) * R * 0.82))
-                p.addLine(to: CGPoint(x: c.x + cos(a) * R * 0.93, y: c.y + sin(a) * R * 0.93))
+                p.move(to: CGPoint(x: c.x + CGFloat(cos(a)) * R * 0.82, y: c.y + CGFloat(sin(a)) * R * 0.82))
+                p.addLine(to: CGPoint(x: c.x + CGFloat(cos(a)) * R * 0.93, y: c.y + CGFloat(sin(a)) * R * 0.93))
                 ctx.stroke(p, with: .color(Theme.gold.opacity(0.8)), lineWidth: 1)
             }
             for i in -1...1 {

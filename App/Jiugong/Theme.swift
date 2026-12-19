@@ -47,8 +47,8 @@ struct StarField: View {
                 return Double(seed >> 33) / Double(UInt64(1) << 31)
             }
             for _ in 0..<90 {
-                let x = next() * size.width, y = next() * size.height
-                let r = 0.4 + next() * 1.1
+                let x = CGFloat(next()) * size.width, y = CGFloat(next()) * size.height
+                let r = CGFloat(0.4 + next() * 1.1)
                 let a = 0.15 + next() * 0.6
                 ctx.fill(Path(ellipseIn: CGRect(x: x, y: y, width: r, height: r)), with: .color(Theme.ivory.opacity(a)))
             }
