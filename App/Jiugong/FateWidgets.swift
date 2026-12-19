@@ -1,9 +1,8 @@
 import SwiftUI
 import JiugongCore
 
-// 命盤與運勢共用元件 —— 書卷印章式排版，數字等寬對齊，嚴格只呈現判讀結果。
+// 絕區零命盤元件 —— 等寬壓縮斜體數字讓十二宮整列垂直對齊，嚴格只呈現判讀結果。
 
-/// 印章式判讀徽章：左側「好／正／壞」方章，右側等寬對齊「果 · 因」。
 struct VerdictBadge: View {
     let reading: Reading
     let lang: Lang
@@ -11,44 +10,29 @@ struct VerdictBadge: View {
 
     var body: some View {
         let t = T(lang)
-        let vc = reading.verdict.color
-        HStack(alignment: .center, spacing: 6 * scale) {
-            // 傳統圓角方印章
+        HStack(alignment: .lastTextBaseline, spacing: 3.5 * scale) {
             Text(reading.verdict.glyph(lang))
-                .font(Z.serif(14 * scale, .bold))
-                .foregroundColor(Z.paper)
-                .frame(width: 25 * scale, height: 25 * scale)
-                .background(
-                    RoundedRectangle(cornerRadius: 6 * scale, style: .continuous)
-                        .fill(vc)
-                )
+                .font(.system(size: 15.5 * scale, weight: .black))
+                .foregroundColor(reading.verdict.badgeText)
+                .padding(.horizontal, 6.5 * scale)
+                .padding(.vertical, 1.5 * scale)
+                .background(Parallelogram(slant: 4 * scale).fill(reading.verdict.badgeFill))
+                .alignmentGuide(.lastTextBaseline) { d in d[.bottom] - 3 * scale }
 
-            HStack(alignment: .firstTextBaseline, spacing: 3 * scale) {
-                Text(verbatim: "\(reading.result)")
-                    .font(Z.numeral(24 * scale, .bold))
-                    .foregroundColor(vc)
-                    .frame(minWidth: 25 * scale, alignment: .trailing)
+            Text(verbatim: "\(reading.result)")
+                .font(Z.displayMono(35 * scale))
+                .foregroundColor(reading.verdict.color)
+                .frame(minWidth: 27 * scale, alignment: .trailing)
 
-                Text(t.causeParticle)
-                    .font(.system(size: 11 * scale, weight: .semibold))
-                    .foregroundColor(Z.dim)
+            Text(t.causeParticle)
+                .font(.system(size: 11 * scale, weight: .heavy))
+                .foregroundColor(Z.dim)
 
-                Text(verbatim: "\(reading.cause)")
-                    .font(Z.numeral(18 * scale, .semibold))
-                    .foregroundColor(Z.text)
-                    .frame(minWidth: 20 * scale, alignment: .leading)
-            }
+            Text(verbatim: "\(reading.cause)")
+                .font(Z.displayMono(23 * scale))
+                .foregroundColor(Z.text)
+                .frame(minWidth: 19 * scale, alignment: .leading)
         }
-        .padding(.horizontal, 8 * scale)
-        .padding(.vertical, 5 * scale)
-        .background(
-            RoundedRectangle(cornerRadius: 10 * scale, style: .continuous)
-                .fill(reading.verdict.softWash)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 10 * scale, style: .continuous)
-                .stroke(vc.opacity(0.22), lineWidth: 0.8)
-        )
         .fixedSize()
     }
 }
@@ -61,143 +45,142 @@ struct ElementTag: View {
     var body: some View {
         if lang == .zh {
             Text(element.rawValue)
-                .font(Z.serif(compact ? 10.5 : 12, .bold))
-                .foregroundColor(element.color)
-                .frame(width: compact ? 19 : 23, height: compact ? 19 : 23)
-                .background(Circle().fill(element.color.opacity(0.12)))
-                .overlay(Circle().stroke(element.color.opacity(0.35), lineWidth: 0.8))
+                .font(.system(size: compact ? 10 : 12, weight: .black))
+                .foregroundColor(Z.paper)
+                .frame(width: compact ? 18 : 22, height: compact ? 18 : 22)
+                .background(Circle().fill(element.color))
         } else {
             Text(element.name(lang).uppercased())
-                .font(.system(size: compact ? 8 : 9.5, weight: .bold))
-                .foregroundColor(element.color)
+                .font(.system(size: compact ? 7.5 : 9, weight: .black))
+                .foregroundColor(Z.paper)
                 .lineLimit(1)
                 .padding(.horizontal, 6)
                 .frame(height: compact ? 16 : 20)
-                .background(Capsule().fill(element.color.opacity(0.12)))
-                .overlay(Capsule().stroke(element.color.opacity(0.35), lineWidth: 0.8))
+                .background(Capsule().fill(element.color))
                 .fixedSize()
         }
     }
 }
 
-/// 宮位圓角方章：上為襯線宮位數字，下為五行細標。
+/// 斜切宮位標記：上為宮位數字，下為五行，十二宮完全統一。
 struct PalaceMark: View {
     let palace: Int
     let lang: Lang
-    var size: CGFloat = 46
+    var size: CGFloat = 45
+    var highlight = false
 
     var body: some View {
         let e = Element.of(palace: palace)
-        VStack(spacing: 1) {
+        VStack(spacing: 0) {
             Text(verbatim: "\(palace)")
-                .font(Z.numeral(size * 0.44, .bold))
+                .font(Z.displayMono(size * 0.54))
                 .foregroundColor(Z.text)
             Text(e.name(lang))
-                .font(.system(size: lang == .zh ? size * 0.21 : size * 0.145, weight: .semibold))
+                .font(.system(size: lang == .zh ? size * 0.20 : size * 0.145, weight: .heavy))
                 .foregroundColor(e.color)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
         }
         .frame(width: size, height: size)
-        .background(
-            RoundedRectangle(cornerRadius: size * 0.26, style: .continuous)
-                .fill(Z.panel2)
-        )
+        .background(CutCornerShape(tl: 0, tr: size * 0.22, br: 0, bl: size * 0.22).fill(Z.panel2))
         .overlay(
-            RoundedRectangle(cornerRadius: size * 0.26, style: .continuous)
-                .stroke(Z.line, lineWidth: 1)
+            CutCornerShape(tl: 0, tr: size * 0.22, br: 0, bl: size * 0.22)
+                .stroke(highlight ? Z.ink : e.color.opacity(0.68), lineWidth: highlight ? 2.2 : 1.4)
         )
     }
 }
 
-// MARK: - 十二宮列表（一列一宮，十二宮完全統一無例外）
+// MARK: - 十二宮列表（一列一宮，十二宮完全統一無例外框）
 
 struct PalaceList: View {
     let rows: [PalaceRow]
     let lang: Lang
+    var highlightIndex: Int? = nil
+    var accent: Color = Z.lime
+    var label: (Int) -> String? = { _ in nil }
     let onTap: (Int, PalaceRow) -> Void
 
     var body: some View {
-        VStack(spacing: 9) {
+        VStack(spacing: 8) {
             ForEach(Array(rows.enumerated()), id: \.offset) { i, r in
                 Button {
                     Haptics.tap()
                     onTap(i, r)
                 } label: {
-                    RowLine(row: r, lang: lang)
+                    RowLine(row: r, lang: lang, label: label(i), highlight: i == highlightIndex, accent: accent)
                 }
                 .buttonStyle(PressStyle())
-                .popIn(Double(i) * 0.018)
+                .popIn(Double(i) * 0.022)
             }
         }
     }
 }
 
-/// 單列宮位顯示（十二列欄位與右側印章垂直嚴絲合縫對齊）。
+/// 單列宮位顯示。
 struct RowLine: View {
     let row: PalaceRow
     let lang: Lang
     var palace: Int? = nil
     var label: String? = nil
     var highlight = false
+    var accent: Color = Z.lime
 
     var body: some View {
         let p = palace ?? row.palace
-        HStack(spacing: 12) {
-            PalaceMark(palace: p, lang: lang, size: 44)
-
-            VStack(alignment: .leading, spacing: 3) {
+        let lightAccent = (accent == Z.lime || accent == Z.yellow || accent == Z.yellowFill || accent == Z.greenFill)
+        HStack(spacing: 11) {
+            PalaceMark(palace: p, lang: lang, size: 44, highlight: highlight)
+            VStack(alignment: .leading, spacing: 2.5) {
                 HStack(spacing: 6) {
                     if let label = label, !label.isEmpty {
                         Text(verbatim: label)
-                            .font(Z.mono(11, .bold))
-                            .foregroundColor(highlight ? Z.paper : Z.text)
+                            .font(.system(size: 11, weight: .black))
+                            .foregroundColor(highlight ? (lightAccent ? Z.ink : Z.paper) : Z.paper)
                             .padding(.horizontal, 7)
-                            .padding(.vertical, 2)
-                            .background(
-                                RoundedRectangle(cornerRadius: 5, style: .continuous)
-                                    .fill(highlight ? Z.vermilion : Z.panel2)
-                            )
+                            .padding(.vertical, 1.5)
+                            .background(Parallelogram(slant: 4).fill(highlight ? accent : Z.ink))
                     }
                     Text(Palace.shortName(p, lang: lang))
-                        .font(Z.serif(16, .bold))
+                        .font(.system(size: 14.5, weight: .black))
                         .foregroundColor(Z.text)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.75)
+                        .minimumScaleFactor(0.7)
                 }
                 Text(Palace.brief(p, lang: lang))
-                    .font(.system(size: 12, weight: .regular))
+                    .font(.system(size: 11.5, weight: .medium))
                     .foregroundColor(Z.dim)
                     .lineLimit(1)
             }
-
             Spacer(minLength: 4)
-
-            VerdictBadge(reading: row.reading, lang: lang, scale: 0.90)
+            VerdictBadge(reading: row.reading, lang: lang, scale: 0.82)
         }
-        .padding(.horizontal, 13)
-        .padding(.vertical, 11)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
         .background(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(Z.panel)
-                .shadow(color: Color(hex: 0x3A2E20, alpha: 0.03), radius: 7, y: 2)
+            ZStack {
+                CutCornerShape(tl: 0, tr: 12, br: 0, bl: 12)
+                    .fill(Color.black.opacity(0.055))
+                    .offset(x: 2, y: 2.5)
+                CutCornerShape(tl: 0, tr: 12, br: 0, bl: 12)
+                    .fill(highlight ? accent.opacity(0.12) : Z.panel)
+            }
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .stroke(highlight ? Z.vermilion.opacity(0.55) : Z.line, lineWidth: highlight ? 1.4 : 1)
+            CutCornerShape(tl: 0, tr: 12, br: 0, bl: 12)
+                .stroke(highlight ? Z.ink : Z.ink.opacity(0.15), lineWidth: highlight ? 1.8 : 1.15)
         )
         .contentShape(Rectangle())
     }
 }
 
-/// 雙層書籤式時間運勢卡（月運／流年／大運）。
+/// 絕區零機能摘要卡（月運／流年／大運）。
 struct SummaryCard: View {
     let tag: String
     let title: String
     let caption: String?
     let row: PalaceRow
     let lang: Lang
-    var accent: Color = Z.vermilion
+    var accent: Color = Z.lime
     var palaceHint: String? = nil
     let onTap: () -> Void
     var onPalaceTap: (() -> Void)? = nil
@@ -206,42 +189,41 @@ struct SummaryCard: View {
         let t = T(lang)
         let vc = row.reading.verdict.color
         VStack(alignment: .leading, spacing: 12) {
-            // 頂欄：時段章與期限
             HStack(spacing: 8) {
                 if !tag.isEmpty {
-                    SealTag(text: tag, color: accent)
+                    SkewTag(text: tag, bg: accent)
                 }
                 Text(verbatim: title)
-                    .font(Z.serif(16, .bold))
+                    .font(Z.heavy(15))
                     .foregroundColor(Z.text)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.75)
+                    .minimumScaleFactor(0.7)
                 Spacer(minLength: 0)
                 if let caption = caption {
                     Text(verbatim: caption)
-                        .font(Z.mono(11.5, .medium))
+                        .font(Z.mono(11, .bold))
                         .foregroundColor(Z.dim)
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 2)
+                        .background(Parallelogram(slant: 3).fill(Z.panel2))
                         .lineLimit(1)
-                        .minimumScaleFactor(0.75)
                 }
             }
 
-            // 中欄：宮位印記 ＋ 宮名簡介 ＋ 右側判讀方章
             HStack(spacing: 12) {
-                VStack(spacing: 5) {
+                VStack(spacing: 4) {
                     PalaceMark(palace: row.palace, lang: lang, size: 50)
                     if let hint = palaceHint {
                         HStack(spacing: 2) {
                             Text(hint)
-                                .font(.system(size: 9.5, weight: .bold))
+                                .font(.system(size: 9, weight: .black))
                             Image(systemName: "chevron.right")
-                                .font(.system(size: 7.5, weight: .bold))
+                                .font(.system(size: 7, weight: .black))
                         }
-                        .foregroundColor(Z.vermilion)
-                        .padding(.horizontal, 7)
+                        .foregroundColor(Z.lime)
+                        .padding(.horizontal, 6.5)
                         .padding(.vertical, 2.5)
-                        .background(Capsule().fill(Z.vermilion.opacity(0.10)))
-                        .overlay(Capsule().stroke(Z.vermilion.opacity(0.30), lineWidth: 0.8))
+                        .background(Parallelogram(slant: 3).fill(Z.ink))
                         .fixedSize()
                     }
                 }
@@ -253,12 +235,12 @@ struct SummaryCard: View {
 
                 VStack(alignment: .leading, spacing: 3) {
                     Text(t.palaceNamed(row.palace))
-                        .font(Z.serif(18, .bold))
+                        .font(Z.heavy(17))
                         .foregroundColor(Z.text)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                     Text(Palace.brief(row.palace, lang: lang))
-                        .font(.system(size: 12, weight: .regular))
+                        .font(.system(size: 11.5, weight: .medium))
                         .foregroundColor(Z.dim)
                         .lineLimit(1)
                 }
@@ -266,31 +248,33 @@ struct SummaryCard: View {
                 VerdictBadge(reading: row.reading, lang: lang, scale: 0.96)
             }
 
-            HairlineDivider()
-
-            // 底欄：因 ──▸ 果 清晰流向與果宮關鍵詞
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: 3.5) {
                 HStack(spacing: 6) {
                     Text("\(t.causeWord) \(t.palaceNamed(row.reading.cause))")
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundColor(Z.text.opacity(0.82))
-                    Image(systemName: "arrow.right")
-                        .font(.system(size: 10, weight: .bold))
+                        .font(.system(size: 12, weight: .heavy))
+                        .foregroundColor(Z.text)
+                    Image(systemName: "chevron.right.2")
+                        .font(.system(size: 10, weight: .black))
                         .foregroundColor(vc)
                     Text("\(t.effectWord) \(t.palaceNamed(row.reading.result))")
-                        .font(.system(size: 12, weight: .bold))
+                        .font(.system(size: 12, weight: .black))
                         .foregroundColor(vc)
                 }
                 .lineLimit(1)
-                .minimumScaleFactor(0.75)
+                .minimumScaleFactor(0.72)
 
                 Text(Palace.brief(row.reading.result, lang: lang))
-                    .font(.system(size: 12, weight: .regular))
+                    .font(.system(size: 11.5, weight: .medium))
                     .foregroundColor(Z.dim)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 9)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(CutCornerShape(tl: 0, tr: 8, br: 0, bl: 8).fill(vc.opacity(0.08)))
+            .overlay(alignment: .leading) { Rectangle().fill(vc).frame(width: 3.5) }
         }
-        .zPanel()
+        .zPanel(vc)
         .contentShape(Rectangle())
         .onTapGesture {
             Haptics.tap()
@@ -299,7 +283,7 @@ struct SummaryCard: View {
     }
 }
 
-/// 內嵌對齊式年份切換器。
+/// 內嵌對齊式年份切換器（重置標籤不超出框外）。
 struct YearStepper: View {
     @Binding var year: Int
     let title: String
@@ -310,48 +294,46 @@ struct YearStepper: View {
 
     var body: some View {
         let t = T(lang)
-        HStack(spacing: 12) {
+        HStack(spacing: 10) {
             stepButton("chevron.left") { year -= 1 }
-
             VStack(spacing: 2) {
                 HStack(spacing: 8) {
                     Text(verbatim: "\(year)")
-                        .font(Z.numeral(28, .bold))
+                        .font(Z.displayMono(32))
                         .foregroundColor(Z.text)
                     if year != thisYear {
                         Button {
                             Haptics.tap()
                             withAnimation { year = thisYear }
                         } label: {
-                            Text(t("今年", "Now", "Hoy", "Oggi"))
-                                .font(.system(size: 11, weight: .bold))
-                                .foregroundColor(Z.vermilion)
-                                .padding(.horizontal, 9)
-                                .padding(.vertical, 3)
-                                .background(Capsule().fill(Z.vermilion.opacity(0.11)))
+                            Text(t("今年", "NOW", "HOY", "OGGI"))
+                                .font(.system(size: 10.5, weight: .black))
+                                .foregroundColor(Z.ink)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 2.5)
+                                .background(Parallelogram(slant: 4).fill(Z.lime))
+                                .overlay(Parallelogram(slant: 4).stroke(Z.ink.opacity(0.2), lineWidth: 0.8))
                         }
                     }
                 }
                 if let b = birthYear, year >= b {
                     Text("\(title) · " + t("\(year - b)歲", "age \(year - b)", "\(year - b) años", "\(year - b) anni"))
-                        .font(.system(size: 11.5, weight: .regular))
+                        .font(Z.mono(10.5, .semibold))
                         .foregroundColor(Z.dim)
                         .lineLimit(1)
                 } else {
                     Text(title)
-                        .font(.system(size: 11.5, weight: .regular))
+                        .font(Z.mono(10.5, .semibold))
                         .foregroundColor(Z.dim)
                         .lineLimit(1)
                 }
             }
             .frame(maxWidth: .infinity)
-
             stepButton("chevron.right") { year += 1 }
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Z.panel))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Z.line, lineWidth: 1))
+        .padding(10)
+        .background(CutCornerShape.zzz(12).fill(Z.panel))
+        .overlay(CutCornerShape.zzz(12).stroke(Z.ink.opacity(0.16), lineWidth: 1.25))
     }
 
     private func stepButton(_ icon: String, _ action: @escaping () -> Void) -> some View {
@@ -360,17 +342,16 @@ struct YearStepper: View {
             withAnimation(.easeInOut(duration: 0.15)) { action() }
         } label: {
             Image(systemName: icon)
-                .font(.system(size: 13.5, weight: .bold))
-                .foregroundColor(Z.text)
-                .frame(width: 36, height: 36)
-                .background(Circle().fill(Z.panel2))
-                .overlay(Circle().stroke(Z.line, lineWidth: 1))
+                .font(.system(size: 15, weight: .black))
+                .foregroundColor(Z.lime)
+                .frame(width: 40, height: 40)
+                .background(Parallelogram(slant: 6).fill(Z.ink))
         }
         .buttonStyle(PressStyle())
     }
 }
 
-/// 膠囊式分段切換器（大運／流年／月運）。
+/// 絕區零碳黑底 × 螢光電綠斜切分段切換器。
 struct ZSegment: View {
     let titles: [String]
     @Binding var selection: Int
@@ -383,28 +364,28 @@ struct ZSegment: View {
                 Button {
                     Haptics.tap()
                     dismissKeyboard()
-                    withAnimation(.spring(response: 0.28, dampingFraction: 0.85)) { selection = i }
+                    withAnimation(.spring(response: 0.28, dampingFraction: 0.84)) { selection = i }
                 } label: {
                     Text(title)
-                        .font(Z.serif(14.5, on ? .bold : .medium))
+                        .font(Z.heavy(14))
                         .lineLimit(1)
-                        .minimumScaleFactor(0.75)
-                        .foregroundColor(on ? Z.paper : Z.dim)
+                        .minimumScaleFactor(0.72)
+                        .foregroundColor(on ? Z.ink : Z.paper.opacity(0.75))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 9.5)
                         .background {
                             if on {
-                                Capsule()
-                                    .fill(Z.vermilion)
-                                    .matchedGeometryEffect(id: "seg", in: ns)
+                                Parallelogram(slant: 7)
+                                    .fill(Z.lime)
+                                    .matchedGeometryEffect(id: "zseg", in: ns)
                             }
                         }
                 }
                 .buttonStyle(.plain)
             }
         }
-        .padding(4)
-        .background(Capsule().fill(Z.panel))
-        .overlay(Capsule().stroke(Z.line, lineWidth: 1))
+        .padding(.horizontal, 8)
+        .padding(.vertical, 5)
+        .background(CutCornerShape.zzz(12).fill(Z.ink))
     }
 }
