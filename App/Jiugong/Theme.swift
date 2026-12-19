@@ -11,38 +11,38 @@ extension Color {
     }
 }
 
-/// 晨紙 × 墨印 × 信號色塊：明亮護眼的淺色幾何視覺系統。
+/// 簡潔明亮的淺色視覺系統：暖白底、純白圓角卡片、深墨字與高對比語義色。
 enum Z {
-    /// 溫潤暖白紙底
-    static let bg = Color(hex: 0xF1EFE7)
-    /// 純白主卡片
+    /// 頁面暖白底色
+    static let bg = Color(hex: 0xF3F2EC)
+    /// 卡片純白底
     static let panel = Color(hex: 0xFFFFFF)
-    /// 卡片內次要凹槽／輸入底
-    static let panel2 = Color(hex: 0xF6F5EE)
-    /// 結構細邊線
-    static let line = Color(hex: 0xDEDCD2)
-    /// 深碳墨主文字
+    /// 次要區塊底色／輸入框
+    static let panel2 = Color(hex: 0xF7F6F1)
+    /// 細邊線
+    static let line = Color(hex: 0xE4E2D8)
+    /// 主文字
     static let text = Color(hex: 0x16171D)
     /// 亮色塊上的深墨字
     static let ink = Color(hex: 0x16171D)
     /// 深色塊上的白字
     static let paper = Color(hex: 0xFFFFFF)
-    /// 次要灰字
-    static let dim = Color(hex: 0x6D6F7B)
+    /// 次要文字
+    static let dim = Color(hex: 0x727480)
 
-    /// 螢光黃綠：僅用作實心色塊（選中分頁、主按鈕、日運頂欄），絕不當白底文字色
+    /// 螢光黃綠：只做選中色塊／主按鈕底色，不當白底文字色
     static let lime = Color(hex: 0xD4FF2A)
-    static let yellow = Color(hex: 0xE89D00)
-    static let yellowFill = Color(hex: 0xF7B519)
-    static let orange = Color(hex: 0xF25818)
-    static let pink = Color(hex: 0xE62262)
+    static let yellow = Color(hex: 0xDF9600)
+    static let yellowFill = Color(hex: 0xF6B51D)
+    static let orange = Color(hex: 0xF05A1A)
+    static let pink = Color(hex: 0xE62462)
     static let red = Color(hex: 0xD92B38)
-    static let cyan = Color(hex: 0x009BB8)
+    static let cyan = Color(hex: 0x0099B5)
     static let blue = Color(hex: 0x2962F6)
-    static let violet = Color(hex: 0x7A42F4)
-    static let mint = Color(hex: 0x0FA674)
-    static let green = Color(hex: 0x179B48)
-    static let greenFill = Color(hex: 0x24C35E)
+    static let violet = Color(hex: 0x7843F2)
+    static let mint = Color(hex: 0x0FA573)
+    static let green = Color(hex: 0x169A47)
+    static let greenFill = Color(hex: 0x23C15D)
 
     static func typeColor(_ n: Int) -> Color {
         switch Num.r9(n) {
@@ -58,26 +58,20 @@ enum Z {
         }
     }
 
-    /// 壓縮粗斜體數字與標號
     static func display(_ size: CGFloat) -> Font {
-        .system(size: size, weight: .black).width(.compressed).italic()
+        .system(size: size, weight: .black).width(.compressed)
     }
 
-    static func condensed(_ size: CGFloat, _ weight: Font.Weight = .heavy) -> Font {
-        .system(size: size, weight: weight).width(.condensed)
-    }
-
-    static func mono(_ size: CGFloat, _ weight: Font.Weight = .bold) -> Font {
+    static func mono(_ size: CGFloat, _ weight: Font.Weight = .semibold) -> Font {
         .system(size: size, weight: weight, design: .monospaced)
     }
 
     static func heavy(_ size: CGFloat) -> Font {
-        .system(size: size, weight: .black)
+        .system(size: size, weight: .bold)
     }
 }
 
 extension Verdict {
-    /// 白底上清晰高對比的文字與線條色
     var color: Color {
         switch self {
         case .good: return Z.green
@@ -86,7 +80,6 @@ extension Verdict {
         }
     }
 
-    /// 徽章實心色塊底色
     var badgeFill: Color {
         switch self {
         case .good: return Z.greenFill
@@ -137,30 +130,7 @@ extension Lang {
     }
 }
 
-// MARK: - 幾何造型
-
-struct CutCornerShape: Shape {
-    var tl: CGFloat = 0
-    var tr: CGFloat = 0
-    var br: CGFloat = 0
-    var bl: CGFloat = 0
-
-    static func zzz(_ c: CGFloat = 16) -> CutCornerShape { CutCornerShape(tl: 0, tr: c, br: 0, bl: c) }
-
-    func path(in r: CGRect) -> Path {
-        var p = Path()
-        p.move(to: CGPoint(x: r.minX + tl, y: r.minY))
-        p.addLine(to: CGPoint(x: r.maxX - tr, y: r.minY))
-        p.addLine(to: CGPoint(x: r.maxX, y: r.minY + tr))
-        p.addLine(to: CGPoint(x: r.maxX, y: r.maxY - br))
-        p.addLine(to: CGPoint(x: r.maxX - br, y: r.maxY))
-        p.addLine(to: CGPoint(x: r.minX + bl, y: r.maxY))
-        p.addLine(to: CGPoint(x: r.minX, y: r.maxY - bl))
-        p.addLine(to: CGPoint(x: r.minX, y: r.minY + tl))
-        p.closeSubpath()
-        return p
-    }
-}
+// MARK: - 幾何圖形（僅保留詳情頁因→果斜紋所需）
 
 struct Parallelogram: Shape {
     var slant: CGFloat = 8
@@ -173,36 +143,6 @@ struct Parallelogram: Shape {
         p.addLine(to: CGPoint(x: r.minX, y: r.maxY))
         p.closeSubpath()
         return p
-    }
-}
-
-// MARK: - 底紋與背景
-
-struct HalftoneField: View {
-    var color: Color = Z.ink.opacity(0.045)
-    var spacing: CGFloat = 12
-    var flip = false
-
-    var body: some View {
-        Canvas { ctx, size in
-            guard size.width > 0, size.height > 0 else { return }
-            let cols = Int(size.width / spacing) + 2
-            let rows = Int(size.height / spacing) + 2
-            for r in 0..<rows {
-                for c in 0..<cols {
-                    let x = CGFloat(c) * spacing + (r % 2 == 0 ? 0 : spacing / 2)
-                    let y = CGFloat(r) * spacing
-                    var t = (x / size.width) * 0.65 + (1 - y / size.height) * 0.35
-                    if flip { t = 1 - t }
-                    let rad = spacing * 0.44 * t * t
-                    if rad < 0.35 { continue }
-                    ctx.fill(Path(ellipseIn: CGRect(x: x - rad, y: y - rad, width: rad * 2, height: rad * 2)),
-                             with: .color(color))
-                }
-            }
-        }
-        .drawingGroup()
-        .allowsHitTesting(false)
     }
 }
 
@@ -232,31 +172,25 @@ struct HazardStripes: View {
     }
 }
 
+/// 乾淨柔和的頁面背景：不壓網點或雜線，讓標題與卡片清爽耐看。
 struct ZBackground: View {
     var accent: Color = Z.blue
 
     var body: some View {
-        GeometryReader { g in
-            ZStack(alignment: .topLeading) {
-                Z.bg
-                Parallelogram(slant: g.size.height * 0.26)
-                    .fill(LinearGradient(colors: [accent.opacity(0.09), accent.opacity(0.0)],
-                                         startPoint: .top, endPoint: .bottom))
-                    .frame(width: g.size.width * 0.58)
-                    .offset(x: g.size.width * 0.50)
-                HalftoneField(color: Z.ink.opacity(0.04), spacing: 13)
-                    .frame(width: g.size.width, height: g.size.height * 0.30)
-            }
+        ZStack(alignment: .top) {
+            Z.bg
+            LinearGradient(colors: [accent.opacity(0.055), .clear],
+                           startPoint: .top, endPoint: .bottom)
+                .frame(height: 240)
         }
         .ignoresSafeArea()
     }
 }
 
-// MARK: - 卡片與動效
+// MARK: - 統一簡潔卡片與動效
 
 struct ZPanel: ViewModifier {
-    var accent: Color = Z.lime
-    var cut: CGFloat = 16
+    var radius: CGFloat = 18
     var padding: CGFloat = 16
 
     func body(content: Content) -> some View {
@@ -264,14 +198,14 @@ struct ZPanel: ViewModifier {
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
-                CutCornerShape.zzz(cut)
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
                     .fill(Z.panel)
-                    .shadow(color: Color.black.opacity(0.055), radius: 12, x: 0, y: 4)
+                    .shadow(color: Color.black.opacity(0.04), radius: 10, x: 0, y: 3)
             )
-            .overlay(CutCornerShape.zzz(cut).stroke(Z.line.opacity(0.85), lineWidth: 1))
-            .overlay(alignment: .topLeading) {
-                Rectangle().fill(accent).frame(width: 36, height: 3.5)
-            }
+            .overlay(
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    .stroke(Z.line.opacity(0.9), lineWidth: 1)
+            )
     }
 }
 
@@ -282,33 +216,28 @@ struct PopIn: ViewModifier {
     func body(content: Content) -> some View {
         content
             .opacity(on ? 1 : 0)
-            .offset(y: on ? 0 : 12)
-            .scaleEffect(on ? 1 : 0.97)
+            .offset(y: on ? 0 : 8)
             .onAppear {
-                withAnimation(.spring(response: 0.42, dampingFraction: 0.80).delay(delay)) { on = true }
+                withAnimation(.easeOut(duration: 0.28).delay(delay)) { on = true }
             }
     }
 }
 
 extension View {
-    func zPanel(_ accent: Color = Z.lime, cut: CGFloat = 16, padding: CGFloat = 16) -> some View {
-        modifier(ZPanel(accent: accent, cut: cut, padding: padding))
+    func zPanel(_ accent: Color = Z.lime, radius: CGFloat = 18, padding: CGFloat = 16) -> some View {
+        modifier(ZPanel(radius: radius, padding: padding))
     }
 
     func popIn(_ delay: Double = 0) -> some View {
         modifier(PopIn(delay: delay))
-    }
-
-    func skew(_ k: CGFloat = -0.14) -> some View {
-        transformEffect(CGAffineTransform(a: 1, b: 0, c: k, d: 1, tx: 0, ty: 0))
     }
 }
 
 struct PressStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .scaleEffect(configuration.isPressed ? 0.97 : 1)
-            .offset(y: configuration.isPressed ? 1.5 : 0)
-            .animation(.spring(response: 0.22, dampingFraction: 0.68), value: configuration.isPressed)
+            .scaleEffect(configuration.isPressed ? 0.98 : 1)
+            .opacity(configuration.isPressed ? 0.92 : 1)
+            .animation(.easeOut(duration: 0.16), value: configuration.isPressed)
     }
 }
