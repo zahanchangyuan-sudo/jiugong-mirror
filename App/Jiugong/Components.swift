@@ -1,30 +1,31 @@
 import SwiftUI
 import JiugongCore
 
-// MARK: - 標籤與標題
+// MARK: - 印章標籤與章節標題
 
-struct SkewTag: View {
+/// 溫潤印章式小標籤
+struct SealTag: View {
     let text: String
-    var bg: Color = Z.lime
-    var fg: Color? = nil
+    var color: Color = Z.vermilion
+    var filled: Bool = true
     var size: CGFloat = 11
 
     var body: some View {
-        let autoFG: Color = {
-            if let fg = fg { return fg }
-            if bg == Z.ink || bg == Z.pink || bg == Z.violet || bg == Z.blue || bg == Z.red || bg == Z.green || bg == Z.cyan || bg == Z.mint || bg == Z.orange {
-                return Z.paper
-            }
-            return Z.ink
-        }()
         Text(text)
-            .font(.system(size: size, weight: .black))
-            .foregroundColor(autoFG)
+            .font(.system(size: size, weight: .bold))
+            .foregroundColor(filled ? Z.paper : color)
             .lineLimit(1)
-            .minimumScaleFactor(0.65)
-            .padding(.horizontal, 10)
+            .minimumScaleFactor(0.7)
+            .padding(.horizontal, 9)
             .padding(.vertical, 3.5)
-            .background(Parallelogram(slant: 5).fill(bg))
+            .background(
+                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    .fill(filled ? color : color.opacity(0.10))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    .stroke(filled ? Color.clear : color.opacity(0.35), lineWidth: 0.8)
+            )
             .fixedSize(horizontal: false, vertical: true)
     }
 }
@@ -32,91 +33,96 @@ struct SkewTag: View {
 struct SectionHeader: View {
     let title: String
     var badge: String? = nil
-    var accent: Color = Z.lime
+    var accent: Color = Z.vermilion
 
     var body: some View {
-        HStack(alignment: .center, spacing: 10) {
-            Parallelogram(slant: 2).fill(accent).frame(width: 6, height: 18)
+        HStack(alignment: .center, spacing: 8) {
+            RoundedRectangle(cornerRadius: 1.5, style: .continuous)
+                .fill(accent)
+                .frame(width: 3.5, height: 15)
             Text(title)
-                .font(Z.heavy(16))
+                .font(Z.serif(16, .bold))
                 .foregroundColor(Z.text)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 4)
             if let badge = badge, !badge.isEmpty {
                 Text(badge)
-                    .font(Z.mono(11, .bold))
+                    .font(.system(size: 11.5, weight: .medium))
                     .foregroundColor(Z.dim)
             }
         }
     }
 }
 
-/// 頁面頂部主標題：以當前所選語言為主視覺，乾淨俐落、不夾雜生硬英文大字。
+/// 頁面頂部主標題：書卷襯線大字，簡潔留白；若無副標則單行呈現。
 struct ScreenHeader: View {
     let title: String
-    let subtitle: String
-    var accent: Color = Z.lime
+    var subtitle: String = ""
+    var trailing: String? = nil
+    var accent: Color = Z.vermilion
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
+        VStack(alignment: .leading, spacing: 5) {
+            HStack(alignment: .center, spacing: 10) {
                 Text(title)
-                    .font(.system(size: 32, weight: .black))
+                    .font(Z.serif(29, .bold))
                     .foregroundColor(Z.text)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .minimumScaleFactor(0.75)
                 Spacer(minLength: 0)
+                if let trailing = trailing, !trailing.isEmpty {
+                    Text(trailing)
+                        .font(Z.mono(11.5, .semibold))
+                        .foregroundColor(Z.dim)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 4)
+                        .background(Capsule().fill(Z.panel))
+                        .overlay(Capsule().stroke(Z.line, lineWidth: 1))
+                }
             }
             if !subtitle.isEmpty {
-                HStack(spacing: 8) {
-                    Parallelogram(slant: 4).fill(accent).frame(width: 22, height: 6)
+                HStack(spacing: 7) {
+                    Circle().fill(accent).frame(width: 5, height: 5)
                     Text(subtitle)
-                        .font(.system(size: 13, weight: .bold))
+                        .font(.system(size: 12.5, weight: .medium))
                         .foregroundColor(Z.dim)
                         .lineLimit(1)
                         .minimumScaleFactor(0.75)
                 }
             }
         }
-        .padding(.top, 6)
-        .padding(.bottom, 2)
+        .padding(.top, 4)
     }
 }
 
-// MARK: - 表單與按鈕元件
+// MARK: - 表單與按鈕
 
 struct ZButton: View {
     let title: String
-    var color: Color = Z.lime
-    var icon: String = "chevron.right.2"
+    var color: Color = Z.vermilion
+    var icon: String = "arrow.right"
     let action: () -> Void
 
     var body: some View {
-        let darkText = (color == Z.lime || color == Z.yellow || color == Z.yellowFill || color == Z.greenFill)
         Button {
             Haptics.heavy()
             dismissKeyboard()
             action()
         } label: {
-            HStack(spacing: 12) {
+            HStack(spacing: 10) {
                 Text(title)
-                    .font(Z.heavy(19))
-                    .skew()
+                    .font(Z.serif(17, .bold))
                 Spacer()
                 Image(systemName: icon)
-                    .font(.system(size: 19, weight: .black))
+                    .font(.system(size: 14, weight: .bold))
             }
-            .foregroundColor(darkText ? Z.ink : Z.paper)
-            .padding(.horizontal, 22)
-            .padding(.vertical, 15)
+            .foregroundColor(Z.paper)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 14)
             .background(
-                CutCornerShape.zzz(15)
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .fill(color)
-                    .shadow(color: color.opacity(0.32), radius: 10, y: 4)
-            )
-            .overlay(
-                CutCornerShape.zzz(15)
-                    .stroke(Z.ink.opacity(darkText ? 0.14 : 0), lineWidth: 1)
+                    .shadow(color: color.opacity(0.22), radius: 8, y: 3)
             )
         }
         .buttonStyle(PressStyle())
@@ -126,16 +132,17 @@ struct ZButton: View {
 struct ZTextField: View {
     let placeholder: String
     @Binding var text: String
-    var icon: String = "person.crop.square.fill"
-    var accent: Color = Z.green
+    var icon: String = "person.fill"
+    var accent: Color = Z.vermilion
 
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: icon)
-                .font(.system(size: 16, weight: .bold))
+                .font(.system(size: 14.5, weight: .semibold))
                 .foregroundColor(accent)
-            TextField("", text: $text, prompt: Text(placeholder).foregroundColor(Z.dim.opacity(0.8)))
-                .font(.system(size: 16, weight: .bold))
+                .frame(width: 20)
+            TextField("", text: $text, prompt: Text(placeholder).foregroundColor(Z.dim.opacity(0.75)))
+                .font(.system(size: 15.5, weight: .medium))
                 .foregroundColor(Z.text)
                 .tint(accent)
                 .submitLabel(.done)
@@ -146,16 +153,16 @@ struct ZTextField: View {
                     text = ""
                 } label: {
                     Image(systemName: "xmark.circle.fill")
-                        .font(.system(size: 16))
-                        .foregroundColor(Z.dim.opacity(0.7))
+                        .font(.system(size: 15.5))
+                        .foregroundColor(Z.dim.opacity(0.6))
                 }
                 .buttonStyle(.plain)
             }
         }
         .padding(.horizontal, 14)
-        .padding(.vertical, 12)
-        .background(CutCornerShape.zzz(10).fill(Z.panel2))
-        .overlay(CutCornerShape.zzz(10).stroke(Z.line, lineWidth: 1.3))
+        .padding(.vertical, 11.5)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Z.panel2))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Z.line, lineWidth: 1))
     }
 }
 
@@ -178,8 +185,8 @@ struct BirthWheel: View {
             .environment(\.calendar, Calendar(identifier: .gregorian))
             .colorScheme(.light)
             .frame(maxWidth: .infinity)
-            .background(CutCornerShape.zzz(12).fill(Z.panel2))
-            .overlay(CutCornerShape.zzz(12).stroke(Z.line, lineWidth: 1.3))
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Z.panel2.opacity(0.7)))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Z.line, lineWidth: 1))
     }
 }
 
@@ -193,16 +200,17 @@ struct CloseButton: View {
             action()
         } label: {
             Image(systemName: icon)
-                .font(.system(size: 15, weight: .black))
-                .foregroundColor(Z.paper)
-                .frame(width: 38, height: 38)
-                .background(CutCornerShape(tl: 0, tr: 10, br: 0, bl: 10).fill(Z.ink))
+                .font(.system(size: 13.5, weight: .bold))
+                .foregroundColor(Z.text)
+                .frame(width: 34, height: 34)
+                .background(Circle().fill(Z.panel))
+                .overlay(Circle().stroke(Z.line, lineWidth: 1))
         }
         .buttonStyle(PressStyle())
     }
 }
 
-// MARK: - 自適應關鍵詞標籤流（防長外語溢出）
+// MARK: - 關鍵詞標籤流（防長外語溢出）
 
 struct FlowLayout: Layout {
     var spacing: CGFloat = 6
@@ -244,29 +252,30 @@ struct FlowLayout: Layout {
 
 struct KeywordChips: View {
     let words: [String]
-    var color: Color = Z.lime
+    var color: Color = Z.vermilion
 
     var body: some View {
-        let lightFill = (color == Z.lime || color == Z.yellow || color == Z.yellowFill || color == Z.greenFill || color == Z.panel2)
         FlowLayout(spacing: 6) {
             ForEach(Array(words.enumerated()), id: \.offset) { i, w in
                 Text(w)
-                    .font(.system(size: 13, weight: i < 3 ? .heavy : .semibold))
-                    .foregroundColor(i < 3 ? (lightFill ? Z.ink : Z.paper) : Z.text)
+                    .font(.system(size: 13, weight: i < 3 ? .semibold : .regular))
+                    .foregroundColor(i < 3 ? color : Z.text.opacity(0.88))
                     .padding(.horizontal, 10)
-                    .padding(.vertical, 5.5)
+                    .padding(.vertical, 5)
                     .background(
-                        Parallelogram(slant: 4).fill(i < 3 ? color : Z.panel2)
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .fill(i < 3 ? color.opacity(0.11) : Z.panel2)
                     )
                     .overlay(
-                        Parallelogram(slant: 4).stroke(i < 3 ? Color.clear : Z.line.opacity(0.65), lineWidth: 0.8)
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .stroke(i < 3 ? color.opacity(0.30) : Z.line.opacity(0.75), lineWidth: 0.8)
                     )
             }
         }
     }
 }
 
-// MARK: - 頁面容器（支援點擊或滑動即收起鍵盤）
+// MARK: - 頁面容器
 
 struct ScreenScaffold<Content: View>: View {
     let content: Content
@@ -277,64 +286,66 @@ struct ScreenScaffold<Content: View>: View {
 
     var body: some View {
         ScrollView(showsIndicators: false) {
-            VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 15) {
                 content
             }
             .padding(.horizontal, 18)
             .padding(.top, 10)
-            .padding(.bottom, 118)
+            .padding(.bottom, 108)
         }
         .scrollDismissesKeyboard(.immediately)
     }
 }
 
-// MARK: - 九型十二宮幾何徽記（外十二格轉盤 × 內九宮矩陣）
+// MARK: - 東方羅盤徽記（外十二宮刻度 × 內九宮洛書點陣）
 
-struct DialCrest: View {
-    var size: CGFloat = 104
+struct AlmanacCrest: View {
+    var size: CGFloat = 92
 
     var body: some View {
         Canvas { ctx, sz in
             let c = CGPoint(x: sz.width / 2, y: sz.height / 2)
-            let r = min(sz.width, sz.height) / 2 - 3
+            let r = min(sz.width, sz.height) / 2 - 2
 
-            // 外盤底
-            let outerRect = CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2)
-            ctx.fill(Path(ellipseIn: outerRect), with: .color(Z.ink))
+            // 外盤象牙底與朱砂雙細圈
+            let outer = CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2)
+            ctx.fill(Path(ellipseIn: outer), with: .color(Z.panel))
+            ctx.stroke(Path(ellipseIn: outer), with: .color(Z.vermilion.opacity(0.75)), lineWidth: 1.5)
 
-            // 十二宮扇形格（右上螢光綠代表好、左下玫紅代表警醒、其餘暖白）
-            let rIn = r * 0.62
-            let rOut = r * 0.89
-            let gap = 0.038
+            let r2 = r * 0.90
+            ctx.stroke(Path(ellipseIn: CGRect(x: c.x - r2, y: c.y - r2, width: r2 * 2, height: r2 * 2)),
+                       with: .color(Z.line), lineWidth: 1)
+
+            // 十二宮細刻度
             for k in 0..<12 {
-                let a0 = -Double.pi / 2 + Double(k) * (Double.pi / 6) + gap
-                let a1 = -Double.pi / 2 + Double(k + 1) * (Double.pi / 6) - gap
-                var seg = Path()
-                seg.addArc(center: c, radius: rOut, startAngle: .radians(a0), endAngle: .radians(a1), clockwise: false)
-                seg.addArc(center: c, radius: rIn, startAngle: .radians(a1), endAngle: .radians(a0), clockwise: true)
-                seg.closeSubpath()
-                let fill: Color = (k == 1) ? Z.lime : (k == 7 ? Z.pink : Z.bg)
-                ctx.fill(seg, with: .color(fill))
+                let a = -Double.pi / 2 + Double(k) * (Double.pi / 6)
+                var tick = Path()
+                let rIn = (k % 3 == 0) ? r * 0.72 : r * 0.78
+                tick.move(to: CGPoint(x: c.x + CGFloat(cos(a)) * rIn, y: c.y + CGFloat(sin(a)) * rIn))
+                tick.addLine(to: CGPoint(x: c.x + CGFloat(cos(a)) * r2, y: c.y + CGFloat(sin(a)) * r2))
+                ctx.stroke(tick, with: .color(k == 0 ? Z.vermilion : Z.ink.opacity(0.55)),
+                           lineWidth: (k % 3 == 0) ? 1.6 : 1.0)
             }
 
-            // 內圈與九宮點陣
-            let coreR = r * 0.50
-            ctx.stroke(Path(ellipseIn: CGRect(x: c.x - coreR, y: c.y - coreR, width: coreR * 2, height: coreR * 2)),
-                       with: .color(Z.bg.opacity(0.22)), lineWidth: 1.2)
+            // 內圈
+            let rCore = r * 0.56
+            ctx.stroke(Path(ellipseIn: CGRect(x: c.x - rCore, y: c.y - rCore, width: rCore * 2, height: rCore * 2)),
+                       with: .color(Z.ochre.opacity(0.55)), lineWidth: 1)
 
-            let step = r * 0.19
+            // 九宮點陣
+            let step = r * 0.20
             for row in -1...1 {
                 for col in -1...1 {
-                    let isCenter = (row == 0 && col == 0)
-                    let d: CGFloat = isCenter ? r * 0.13 : r * 0.085
+                    let center = (row == 0 && col == 0)
+                    let d: CGFloat = center ? r * 0.13 : r * 0.08
                     let px = c.x + CGFloat(col) * step
                     let py = c.y + CGFloat(row) * step
                     ctx.fill(Path(ellipseIn: CGRect(x: px - d / 2, y: py - d / 2, width: d, height: d)),
-                             with: .color(isCenter ? Z.lime : Z.paper.opacity(0.88)))
+                             with: .color(center ? Z.vermilion : Z.ink.opacity(0.82)))
                 }
             }
         }
         .frame(width: size, height: size)
-        .shadow(color: Color.black.opacity(0.12), radius: 10, y: 4)
+        .shadow(color: Color(hex: 0x3A2E20, alpha: 0.08), radius: 10, y: 4)
     }
 }
