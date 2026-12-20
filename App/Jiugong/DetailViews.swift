@@ -274,6 +274,7 @@ struct EnneagramDetailView: View {
     @EnvironmentObject var state: AppState
     @Environment(\.dismiss) private var dismiss
     @State var type: Int
+    @Namespace private var typeNS
 
     var body: some View {
         let lang = state.lang
@@ -292,53 +293,63 @@ struct EnneagramDetailView: View {
                     HStack(alignment: .center, spacing: 14) {
                         ZStack {
                             Text(verbatim: "\(type)")
-                                .font(Z.display(150))
-                                .foregroundColor(accent.opacity(0.18))
-                                .offset(x: 6, y: 6)
+                                .font(Z.display(146))
+                                .foregroundColor(accent.opacity(0.14))
+                                .offset(x: 5, y: 5)
                             Text(verbatim: "\(type)")
-                                .font(Z.display(150))
-                                .foregroundColor(accent)
+                                .font(Z.display(146))
+                                .foregroundColor(Z.text)
+                                .contentTransition(.numericText())
                         }
-                        .frame(height: 142)
+                        .frame(height: 138)
 
                         VStack(alignment: .leading, spacing: 6) {
-                            SkewTag(text: Enneagram.label(type, lang: lang), bg: accent)
+                            HaloBadge(text: Enneagram.label(type, lang: lang), color: accent)
                             Text(Enneagram.name(type, lang: lang))
-                                .font(Z.heavy(lang == .zh ? 28 : 22))
+                                .font(.system(size: lang == .zh ? 27 : 21, weight: .black))
+                                .tracking(-0.3)
                                 .foregroundColor(Z.text)
-                                .skew()
                                 .minimumScaleFactor(0.6)
                                 .fixedSize(horizontal: false, vertical: true)
                             Text(Enneagram.tagline(type, lang: lang))
-                                .font(.system(size: 13, weight: .bold))
-                                .foregroundColor(accent)
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundColor(Z.dim)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
                     .popIn()
 
-                    // 1–9 型快速切換列
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 6) {
-                            ForEach(1...Enneagram.count, id: \.self) { n in
-                                let col = Z.typeColor(n)
-                                let dark = (col == Z.yellow || col == Z.yellowFill || col == Z.lime)
-                                Button {
-                                    Haptics.tap()
-                                    withAnimation(.easeInOut(duration: 0.2)) { type = n }
-                                } label: {
-                                    Text(verbatim: "\(n)")
-                                        .font(Z.display(22))
-                                        .foregroundColor(n == type ? (dark ? Z.ink : Z.paper) : col)
-                                        .frame(width: 38, height: 38)
-                                        .background(Parallelogram(slant: 6).fill(n == type ? col : Z.panel))
-                                        .overlay(Parallelogram(slant: 6).stroke(n == type ? Color.clear : Z.line, lineWidth: 1))
-                                }
-                                .buttonStyle(.plain)
+                    // 1–9 型滑動切換軌道（Animate UI Animated Tabs）
+                    HStack(spacing: 3) {
+                        ForEach(1...Enneagram.count, id: \.self) { n in
+                            let on = (n == type)
+                            let pillShape = CutCornerShape.zzz(8)
+                            Button {
+                                guard !on else { return }
+                                Haptics.tap()
+                                withAnimation(.spring(response: 0.28, dampingFraction: 0.84)) { type = n }
+                            } label: {
+                                Text(verbatim: "\(n)")
+                                    .font(Z.display(20))
+                                    .foregroundColor(on ? Z.text : Z.dim)
+                                    .frame(maxWidth: .infinity)
+                                    .frame(height: 36)
+                                    .background {
+                                        if on {
+                                            pillShape
+                                                .fill(Z.panel)
+                                                .shadow(color: Color.black.opacity(0.07), radius: 5, y: 2)
+                                                .overlay(pillShape.stroke(Z.ink.opacity(0.09), lineWidth: 0.85))
+                                                .matchedGeometryEffect(id: "typePill", in: typeNS)
+                                        }
+                                    }
                             }
+                            .buttonStyle(.plain)
                         }
-                        .padding(.vertical, 2)
                     }
+                    .padding(3.5)
+                    .background(CutCornerShape.zzz(11).fill(Z.bezel.opacity(0.88)))
+                    .overlay(CutCornerShape.zzz(11).stroke(Z.ink.opacity(0.07), lineWidth: 1))
 
                     VStack(alignment: .leading, spacing: 10) {
                         SectionHeader(title: t("人格概述", "Overview", "Resumen", "Panoramica"), accent: accent)
@@ -371,7 +382,6 @@ struct EnneagramDetailView: View {
                         .zPanel(color)
                     }
                 }
-                .id(type)
                 .padding(16)
                 .padding(.bottom, 30)
             }
@@ -386,7 +396,7 @@ struct EnneagramDetailView: View {
     }
 }
 
-/// 命盤／合盤頁上的九型人格入口卡。
+/// 命盤／合盤頁上的九型人格 Bento 入口卡。
 struct EnneagramCard: View {
     @EnvironmentObject var state: AppState
     let lifeNumber: Int
@@ -399,42 +409,52 @@ struct EnneagramCard: View {
         let type = Enneagram.type(forLifeNumber: lifeNumber)
         let accent = Z.typeColor(type)
         let tagText = customTag ?? (t("九型人格", "Enneagram", "Eneagrama", "Enneagramma") + " · " + Enneagram.label(type, lang: lang))
+        let tileShape = CutCornerShape.zzz(12)
+
         Button {
             Haptics.tap()
             showing = true
         } label: {
-            HStack(spacing: 14) {
+            HStack(spacing: 13) {
                 ZStack {
+                    LinearGradient(colors: [Color(hex: 0x1A1C24), Color(hex: 0x101116)],
+                                   startPoint: .topLeading, endPoint: .bottomTrailing)
                     Text(verbatim: "\(type)")
-                        .font(Z.display(92))
-                        .foregroundColor(accent.opacity(0.18))
-                        .offset(x: 4, y: 4)
-                    Text(verbatim: "\(type)")
-                        .font(Z.display(92))
-                        .foregroundColor(accent)
+                        .font(Z.display(52))
+                        .foregroundColor(Z.paper)
                 }
-                .frame(width: 60, height: 88)
+                .frame(width: 64, height: 76)
+                .clipShape(tileShape)
+                .overlay(
+                    tileShape.stroke(
+                        LinearGradient(colors: [Color.white.opacity(0.22), Color.white.opacity(0.04)],
+                                       startPoint: .top, endPoint: .bottom),
+                        lineWidth: 0.9
+                    )
+                )
 
-                VStack(alignment: .leading, spacing: 5) {
-                    SkewTag(text: tagText, bg: Z.ink)
+                VStack(alignment: .leading, spacing: 4.5) {
+                    HaloBadge(text: tagText, color: accent)
                     Text(Enneagram.name(type, lang: lang))
-                        .font(Z.heavy(lang == .zh ? 24 : 19))
+                        .font(.system(size: lang == .zh ? 20 : 17, weight: .black))
+                        .tracking(-0.2)
                         .foregroundColor(Z.text)
-                        .skew()
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                     Text(Enneagram.tagline(type, lang: lang))
-                        .font(.system(size: 12, weight: .bold))
-                        .foregroundColor(accent)
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundColor(Z.dim)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 13, weight: .black))
+                    .font(.system(size: 11.5, weight: .bold))
                     .foregroundColor(Z.dim)
+                    .frame(width: 26, height: 26)
+                    .background(Circle().fill(Z.panel2))
             }
-            .zPanel(accent)
+            .zPanel(accent, cut: 16, padding: 12)
         }
         .buttonStyle(PressStyle())
         .sheet(isPresented: $showing) {

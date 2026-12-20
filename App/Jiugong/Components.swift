@@ -2,7 +2,7 @@ import Foundation
 import SwiftUI
 import JiugongCore
 
-// MARK: - 標籤與標題
+// MARK: - 標籤與標題（Cult UI Halo Badge × 極簡編輯部排版）
 
 struct SkewTag: View {
     let text: String
@@ -13,20 +13,44 @@ struct SkewTag: View {
     var body: some View {
         let autoFG: Color = {
             if let fg = fg { return fg }
-            if bg == Z.ink || bg == Z.pink || bg == Z.violet || bg == Z.blue || bg == Z.red || bg == Z.green || bg == Z.cyan || bg == Z.mint || bg == Z.orange {
+            if bg == Z.ink || bg == Z.pink || bg == Z.violet || bg == Z.blue || bg == Z.red || bg == Z.green || bg == Z.greenFill || bg == Z.cyan || bg == Z.mint || bg == Z.orange {
                 return Z.paper
             }
             return Z.ink
         }()
+        let shape = Parallelogram(slant: 4.5)
         Text(text)
             .font(.system(size: size, weight: .black))
+            .tracking(0.2)
             .foregroundColor(autoFG)
             .lineLimit(1)
             .minimumScaleFactor(0.65)
             .padding(.horizontal, 10)
             .padding(.vertical, 3.5)
-            .background(Parallelogram(slant: 5).fill(bg))
+            .background(shape.fill(bg))
+            .overlay(shape.stroke(Z.ink.opacity(autoFG == Z.ink ? 0.12 : 0), lineWidth: 0.8))
             .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// 輕量光暈標籤（Cult UI Halo Badge：低飽和柔光底＋同色細邊＋高對比字，避免色塊轟炸）
+struct HaloBadge: View {
+    let text: String
+    var color: Color = Z.ink
+    var size: CGFloat = 11
+
+    var body: some View {
+        let isLime = (color == Z.lime)
+        let shape = Parallelogram(slant: 4)
+        Text(text)
+            .font(.system(size: size, weight: .heavy))
+            .foregroundColor(isLime ? Z.ink : color)
+            .lineLimit(1)
+            .minimumScaleFactor(0.65)
+            .padding(.horizontal, 9.5)
+            .padding(.vertical, 3.5)
+            .background(shape.fill(isLime ? Z.lime : color.opacity(0.10)))
+            .overlay(shape.stroke(isLime ? Z.ink.opacity(0.14) : color.opacity(0.24), lineWidth: 0.9))
     }
 }
 
@@ -36,53 +60,48 @@ struct SectionHeader: View {
     var accent: Color = Z.lime
 
     var body: some View {
-        HStack(alignment: .center, spacing: 10) {
-            Parallelogram(slant: 2).fill(accent).frame(width: 6, height: 18)
+        HStack(alignment: .center, spacing: 8) {
+            Circle()
+                .fill(accent == Z.lime ? Z.ink : accent)
+                .frame(width: 6, height: 6)
             Text(title)
-                .font(Z.heavy(16))
+                .font(.system(size: 15.5, weight: .black))
+                .tracking(-0.2)
                 .foregroundColor(Z.text)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 4)
             if let badge = badge, !badge.isEmpty {
                 Text(badge)
-                    .font(Z.mono(11, .bold))
+                    .font(.system(size: 11, weight: .semibold))
                     .foregroundColor(Z.dim)
             }
         }
     }
 }
 
-/// 頁面頂部主標題：以當前所選語言為主視覺，乾淨俐落、不夾雜生硬英文大字。
+/// 頁面頂部主標題：純粹字體排印張力，無多餘裝飾塊。
 struct ScreenHeader: View {
     let title: String
     let subtitle: String
     var accent: Color = Z.lime
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .center, spacing: 10) {
-                Parallelogram(slant: 3.5)
-                    .fill(accent)
-                    .frame(width: 7, height: 24)
-                    .overlay(Parallelogram(slant: 3.5).stroke(Z.ink.opacity(accent == Z.lime ? 0.18 : 0), lineWidth: 0.8))
+        VStack(alignment: .leading, spacing: 5) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(title)
-                    .font(.system(size: 31, weight: .black))
-                    .tracking(-0.3)
+                    .font(.system(size: 30, weight: .black))
+                    .tracking(-0.5)
                     .foregroundColor(Z.text)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 Spacer(minLength: 0)
             }
             if !subtitle.isEmpty {
-                HStack(spacing: 8) {
-                    Rectangle().fill(Z.ink.opacity(0.18)).frame(width: 16, height: 2)
-                    Text(subtitle)
-                        .font(.system(size: 12.5, weight: .bold))
-                        .foregroundColor(Z.dim)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.75)
-                }
-                .padding(.leading, 1)
+                Text(subtitle)
+                    .font(.system(size: 12.5, weight: .semibold))
+                    .foregroundColor(Z.dim)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
             }
         }
         .padding(.top, 6)
@@ -90,16 +109,18 @@ struct ScreenHeader: View {
     }
 }
 
-// MARK: - 表單與按鈕元件
+// MARK: - 表單與按鈕元件（Cult UI Texture Button & Halo Input）
 
 struct ZButton: View {
     let title: String
     var color: Color = Z.lime
-    var icon: String = "chevron.right.2"
+    var icon: String = "arrow.right"
     let action: () -> Void
 
     var body: some View {
-        let darkText = (color == Z.lime || color == Z.yellow || color == Z.yellowFill || color == Z.greenFill)
+        let darkText = (color == Z.lime || color == Z.yellow || color == Z.yellowFill)
+        let outer = CutCornerShape.zzz(15)
+        let inner = CutCornerShape.zzz(12.5)
         Button {
             Haptics.heavy()
             dismissKeyboard()
@@ -107,24 +128,39 @@ struct ZButton: View {
         } label: {
             HStack(spacing: 12) {
                 Text(title)
-                    .font(Z.heavy(19))
-                    .skew()
+                    .font(.system(size: 17.5, weight: .black))
+                    .tracking(-0.2)
                 Spacer()
                 Image(systemName: icon)
-                    .font(.system(size: 19, weight: .black))
+                    .font(.system(size: 15, weight: .black))
+                    .frame(width: 28, height: 28)
+                    .background(
+                        CutCornerShape.zzz(7)
+                            .fill(darkText ? Z.ink.opacity(0.08) : Color.white.opacity(0.16))
+                    )
             }
             .foregroundColor(darkText ? Z.ink : Z.paper)
-            .padding(.horizontal, 22)
-            .padding(.vertical, 15)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 12.5)
             .background(
-                CutCornerShape.zzz(15)
+                inner
                     .fill(color)
-                    .shadow(color: color.opacity(0.32), radius: 10, y: 4)
+                    .overlay(
+                        inner.fill(
+                            LinearGradient(colors: [Color.white.opacity(darkText ? 0.38 : 0.18), .clear],
+                                           startPoint: .top, endPoint: .center)
+                        )
+                    )
+                    .overlay(inner.stroke(Z.ink.opacity(darkText ? 0.14 : 0.08), lineWidth: 0.9))
             )
-            .overlay(
-                CutCornerShape.zzz(15)
-                    .stroke(Z.ink.opacity(darkText ? 0.14 : 0), lineWidth: 1)
+            .padding(2.5)
+            .background(
+                outer
+                    .fill(Z.bezel.opacity(0.85))
+                    .shadow(color: Color.black.opacity(0.08), radius: 14, y: 5)
+                    .shadow(color: Color.black.opacity(0.03), radius: 2, y: 1)
             )
+            .overlay(outer.stroke(Z.ink.opacity(0.09), lineWidth: 1))
         }
         .buttonStyle(PressStyle())
     }
@@ -137,14 +173,15 @@ struct ZTextField: View {
     var accent: Color = Z.green
 
     var body: some View {
+        let shape = CutCornerShape.zzz(10)
         HStack(spacing: 10) {
             Image(systemName: icon)
-                .font(.system(size: 16, weight: .bold))
-                .foregroundColor(accent)
-            TextField("", text: $text, prompt: Text(placeholder).foregroundColor(Z.dim.opacity(0.8)))
-                .font(.system(size: 16, weight: .bold))
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundColor(Z.dim)
+            TextField("", text: $text, prompt: Text(placeholder).foregroundColor(Z.dim.opacity(0.75)))
+                .font(.system(size: 15.5, weight: .semibold))
                 .foregroundColor(Z.text)
-                .tint(accent)
+                .tint(Z.ink)
                 .submitLabel(.done)
                 .onSubmit { dismissKeyboard() }
             if !text.isEmpty {
@@ -153,16 +190,16 @@ struct ZTextField: View {
                     text = ""
                 } label: {
                     Image(systemName: "xmark.circle.fill")
-                        .font(.system(size: 16))
-                        .foregroundColor(Z.dim.opacity(0.7))
+                        .font(.system(size: 15.5))
+                        .foregroundColor(Z.dim.opacity(0.65))
                 }
                 .buttonStyle(.plain)
             }
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 12)
-        .background(CutCornerShape.zzz(10).fill(Z.panel2))
-        .overlay(CutCornerShape.zzz(10).stroke(Z.line, lineWidth: 1.3))
+        .padding(.horizontal, 13)
+        .padding(.vertical, 11.5)
+        .background(shape.fill(Z.panel2))
+        .overlay(shape.stroke(Z.ink.opacity(0.08), lineWidth: 1))
     }
 }
 
@@ -178,6 +215,7 @@ struct BirthWheel: View {
     }
 
     var body: some View {
+        let shape = CutCornerShape.zzz(12)
         DatePicker("", selection: $date, in: range, displayedComponents: .date)
             .datePickerStyle(.wheel)
             .labelsHidden()
@@ -185,8 +223,8 @@ struct BirthWheel: View {
             .environment(\.calendar, Calendar(identifier: .gregorian))
             .colorScheme(.light)
             .frame(maxWidth: .infinity)
-            .background(CutCornerShape.zzz(12).fill(Z.panel2))
-            .overlay(CutCornerShape.zzz(12).stroke(Z.line, lineWidth: 1.3))
+            .background(shape.fill(Z.panel2))
+            .overlay(shape.stroke(Z.ink.opacity(0.08), lineWidth: 1))
     }
 }
 
@@ -195,21 +233,24 @@ struct CloseButton: View {
     let action: () -> Void
 
     var body: some View {
+        let shape = CutCornerShape(tl: 0, tr: 10, br: 0, bl: 10)
         Button {
             Haptics.tap()
             action()
         } label: {
             Image(systemName: icon)
-                .font(.system(size: 15, weight: .black))
-                .foregroundColor(Z.paper)
-                .frame(width: 38, height: 38)
-                .background(CutCornerShape(tl: 0, tr: 10, br: 0, bl: 10).fill(Z.ink))
+                .font(.system(size: 13.5, weight: .bold))
+                .foregroundColor(Z.text)
+                .frame(width: 36, height: 36)
+                .background(shape.fill(Z.panel))
+                .overlay(shape.stroke(Z.ink.opacity(0.10), lineWidth: 1))
+                .shadow(color: Color.black.opacity(0.04), radius: 6, y: 2)
         }
         .buttonStyle(PressStyle())
     }
 }
 
-// MARK: - 自適應關鍵詞標籤流（防長外語溢出）
+// MARK: - 自適應關鍵詞標籤流（Cult UI Halo Chips，防長外語溢出）
 
 struct FlowLayout: Layout {
     var spacing: CGFloat = 6
@@ -254,19 +295,21 @@ struct KeywordChips: View {
     var color: Color = Z.lime
 
     var body: some View {
-        let lightFill = (color == Z.lime || color == Z.yellow || color == Z.yellowFill || color == Z.greenFill || color == Z.panel2)
+        let tone = (color == Z.lime || color == Z.yellowFill || color == Z.panel2) ? Z.ink : color
         FlowLayout(spacing: 6) {
             ForEach(Array(words.enumerated()), id: \.offset) { i, w in
+                let primary = i < 3
+                let shape = CutCornerShape(tl: 0, tr: 7, br: 0, bl: 7)
                 Text(w)
-                    .font(.system(size: 13, weight: i < 3 ? .heavy : .semibold))
-                    .foregroundColor(i < 3 ? (lightFill ? Z.ink : Z.paper) : Z.text)
-                    .padding(.horizontal, 10)
+                    .font(.system(size: 12.5, weight: primary ? .heavy : .medium))
+                    .foregroundColor(primary ? tone : Z.text.opacity(0.86))
+                    .padding(.horizontal, 10.5)
                     .padding(.vertical, 5.5)
                     .background(
-                        Parallelogram(slant: 4).fill(i < 3 ? color : Z.panel2)
+                        shape.fill(primary ? tone.opacity(0.09) : Z.panel2)
                     )
                     .overlay(
-                        Parallelogram(slant: 4).stroke(i < 3 ? Color.clear : Z.line.opacity(0.65), lineWidth: 0.8)
+                        shape.stroke(primary ? tone.opacity(0.24) : Z.ink.opacity(0.065), lineWidth: 0.9)
                     )
             }
         }
@@ -284,10 +327,10 @@ struct ScreenScaffold<Content: View>: View {
 
     var body: some View {
         ScrollView(showsIndicators: false) {
-            VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 16) {
                 content
             }
-            .padding(.horizontal, 18)
+            .padding(.horizontal, 16)
             .padding(.top, 10)
             .padding(.bottom, 118)
         }

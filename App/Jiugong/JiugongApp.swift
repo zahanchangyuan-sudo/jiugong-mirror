@@ -97,43 +97,55 @@ struct ZTabBar: View {
     @Binding var selection: Tab
     @Namespace private var ns
 
-    private let barShape = CutCornerShape.zzz(14)
+    private let outerShape = CutCornerShape.zzz(16)
+    private let innerShape = CutCornerShape.zzz(13.5)
 
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 3) {
             ForEach(Tab.allCases, id: \.self) { t in
                 tabButton(t)
             }
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 7)
-        .background {
-            barShape
+        .padding(4)
+        .background(
+            innerShape
                 .fill(.ultraThinMaterial)
-                .overlay(barShape.fill(Z.paper.opacity(0.86)))
-                .shadow(color: Color.black.opacity(0.09), radius: 16, x: 0, y: 6)
-                .shadow(color: Color.black.opacity(0.04), radius: 3, x: 0, y: 1)
-        }
-        .overlay {
-            barShape.stroke(Z.ink.opacity(0.13), lineWidth: 1.1)
-        }
+                .overlay(innerShape.fill(Z.paper.opacity(0.84)))
+                .overlay(
+                    innerShape.stroke(
+                        LinearGradient(colors: [Color.white.opacity(0.95), Z.ink.opacity(0.06)],
+                                       startPoint: .top, endPoint: .bottom),
+                        lineWidth: 0.9
+                    )
+                )
+        )
+        .padding(2.5)
+        .background(
+            outerShape
+                .fill(Z.bezel.opacity(0.65))
+                .shadow(color: Color.black.opacity(0.085), radius: 20, x: 0, y: 8)
+                .shadow(color: Color.black.opacity(0.035), radius: 3, x: 0, y: 1)
+        )
+        .overlay(outerShape.stroke(Z.ink.opacity(0.09), lineWidth: 1))
         .padding(.horizontal, 16)
         .padding(.bottom, 8)
     }
 
     private func tabButton(_ tab: Tab) -> some View {
         let on = tab == selection
+        let activeShape = CutCornerShape.zzz(10)
         return Button {
             guard tab != selection else { return }
             Haptics.tap()
             withAnimation(.spring(response: 0.28, dampingFraction: 0.82)) { selection = tab }
         } label: {
-            VStack(spacing: 3) {
+            VStack(spacing: 2.5) {
                 ZTabGlyph(index: tab.rawValue, color: on ? Z.ink : Z.dim)
+                    .scaleEffect(on ? 1.03 : 0.96)
                     .frame(width: 20, height: 18, alignment: .center)
                 Text(tab.title(state.t))
-                    .font(.system(size: 10.5, weight: .black))
-                    .tracking(0.2)
+                    .font(.system(size: 10.5, weight: on ? .black : .bold))
+                    .tracking(0.15)
                     .lineLimit(1)
                     .minimumScaleFactor(0.65)
                     .frame(height: 13.5, alignment: .center)
@@ -145,11 +157,17 @@ struct ZTabBar: View {
             .contentShape(Rectangle())
             .background {
                 if on {
-                    Parallelogram(slant: 7)
+                    activeShape
                         .fill(Z.lime)
-                        .overlay(Parallelogram(slant: 7).stroke(Z.ink.opacity(0.15), lineWidth: 1))
+                        .overlay(
+                            activeShape.fill(
+                                LinearGradient(colors: [Color.white.opacity(0.38), .clear],
+                                               startPoint: .top, endPoint: .center)
+                            )
+                        )
+                        .overlay(activeShape.stroke(Z.ink.opacity(0.14), lineWidth: 0.9))
                         .matchedGeometryEffect(id: "tab", in: ns)
-                        .shadow(color: Color.black.opacity(0.07), radius: 4, x: 0, y: 2)
+                        .shadow(color: Color.black.opacity(0.06), radius: 4, x: 0, y: 2)
                 }
             }
         }
@@ -177,13 +195,14 @@ struct RegisterView: View {
                         .padding(.top, 16)
                         .popIn()
 
-                    VStack(spacing: 6) {
+                    VStack(spacing: 5) {
                         Text("May")
-                            .font(.system(size: 38, weight: .black))
+                            .font(.system(size: 36, weight: .black))
+                            .tracking(-0.6)
                             .foregroundColor(Z.text)
                         Text(t("九型人格 × 十二宮命盤", "Enneagram × Twelve-Palace Reading", "Eneagrama × Carta de Doce Palacios", "Enneagramma × Carta dei Dodici Palazzi"))
-                            .font(.system(size: 14, weight: .heavy))
-                            .foregroundColor(Z.green)
+                            .font(.system(size: 13.5, weight: .semibold))
+                            .foregroundColor(Z.dim)
                     }
                     .popIn(0.05)
 
@@ -191,10 +210,10 @@ struct RegisterView: View {
                         .popIn(0.10)
 
                     VStack(alignment: .leading, spacing: 14) {
-                        SectionHeader(title: t("稱呼", "Name", "Nombre", "Nome"), accent: Z.green)
+                        SectionHeader(title: t("稱呼", "Name", "Nombre", "Nome"), accent: Z.ink)
                         ZTextField(placeholder: t("你的名字（可留空）", "Your name (optional)", "Tu nombre (opcional)", "Il tuo nome (facoltativo)"),
                                    text: $name)
-                        SectionHeader(title: t("出生日期（西曆）", "Date of birth", "Fecha de nacimiento", "Data di nascita"), accent: Z.yellow)
+                        SectionHeader(title: t("出生日期（西曆）", "Date of birth", "Fecha de nacimiento", "Data di nascita"), accent: Z.ink)
                         BirthWheel(date: $date, lang: state.lang)
                     }
                     .zPanel(Z.lime)
@@ -207,7 +226,7 @@ struct RegisterView: View {
                     }
                     .popIn(0.18)
                 }
-                .padding(.horizontal, 18)
+                .padding(.horizontal, 16)
                 .padding(.bottom, 40)
             }
             .scrollDismissesKeyboard(.immediately)
@@ -226,26 +245,40 @@ struct RegisterView: View {
 
 struct LangPicker: View {
     @EnvironmentObject var state: AppState
+    @Namespace private var langNS
 
     var body: some View {
-        HStack(spacing: 6) {
+        let trackShape = CutCornerShape.zzz(12)
+        let pillShape = CutCornerShape.zzz(9.5)
+        HStack(spacing: 4) {
             ForEach(Lang.available, id: \.self) { l in
                 let on = l == state.lang
                 Button {
+                    guard !on else { return }
                     Haptics.tap()
-                    withAnimation(.easeOut(duration: 0.2)) { state.lang = l }
+                    withAnimation(.spring(response: 0.28, dampingFraction: 0.84)) { state.lang = l }
                 } label: {
                     Text(verbatim: l.shortLabel)
-                        .font(.system(size: 14, weight: .black))
-                        .foregroundColor(on ? Z.paper : Z.dim)
+                        .font(.system(size: 13.5, weight: on ? .black : .bold))
+                        .foregroundColor(on ? Z.text : Z.dim)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 7)
-                        .background(Parallelogram(slant: 6).fill(on ? Z.ink : Z.panel))
-                        .overlay(Parallelogram(slant: 6).stroke(on ? Color.clear : Z.line, lineWidth: 1))
+                        .padding(.vertical, 8)
+                        .background {
+                            if on {
+                                pillShape
+                                    .fill(Z.panel)
+                                    .shadow(color: Color.black.opacity(0.06), radius: 5, y: 2)
+                                    .overlay(pillShape.stroke(Z.ink.opacity(0.08), lineWidth: 0.8))
+                                    .matchedGeometryEffect(id: "langPill", in: langNS)
+                            }
+                        }
                 }
                 .buttonStyle(.plain)
             }
         }
+        .padding(3.5)
+        .background(trackShape.fill(Z.bezel.opacity(0.85)))
+        .overlay(trackShape.stroke(Z.ink.opacity(0.07), lineWidth: 1))
     }
 }
 

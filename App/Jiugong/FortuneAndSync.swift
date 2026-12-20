@@ -407,19 +407,15 @@ struct SyncResult: View {
 
         VStack(alignment: .leading, spacing: 16) {
             // 雙方對照卡
-            HStack(spacing: 8) {
+            HStack(spacing: 10) {
                 side(me?.displayName(lang) ?? t("命主", "Seeker", "Consultante", "Consultante"), meDestiny, Z.green, .leading)
                 ZStack {
-                    Parallelogram(slant: 8).fill(Z.pink).frame(width: 46, height: 34)
-                    Text("×").font(.system(size: 22, weight: .black)).foregroundColor(Z.paper)
+                    CutCornerShape.zzz(8).fill(Z.ink).frame(width: 40, height: 32)
+                    Text("×").font(.system(size: 19, weight: .black)).foregroundColor(Z.paper)
                 }
                 side(t("對方", "Partner", "Pareja", "Partner"), other, Z.cyan, .trailing)
             }
-            .padding(14)
-            .background(CutCornerShape.zzz(18).fill(Z.panel))
-            .overlay(HalftoneField(color: Z.pink.opacity(0.08), spacing: 10).clipShape(CutCornerShape.zzz(18)))
-            .overlay(CutCornerShape.zzz(18).stroke(Z.pink.opacity(0.45), lineWidth: 1.3))
-            .shadow(color: Color.black.opacity(0.05), radius: 10, y: 4)
+            .zPanel(Z.pink, cut: 18, padding: 14)
             .popIn()
 
             // 合盤靈數與合盤九型卡
@@ -568,40 +564,52 @@ struct SettingsView: View {
         }
     }
 
-    private func rowLabel(icon: String, text: String, color: Color = Z.lime) -> some View {
-        let darkIcon = (color == Z.lime || color == Z.yellow || color == Z.yellowFill || color == Z.greenFill)
+    private func rowLabel(icon: String, text: String, color: Color = Z.ink) -> some View {
+        let shape = CutCornerShape.zzz(10)
+        let iconShape = CutCornerShape(tl: 0, tr: 6, br: 0, bl: 6)
+        let tone = (color == Z.lime) ? Z.ink : color
         return HStack(spacing: 10) {
             Image(systemName: icon)
-                .font(.system(size: 13, weight: .black))
-                .foregroundColor(darkIcon ? Z.ink : Z.paper)
+                .font(.system(size: 12.5, weight: .bold))
+                .foregroundColor(tone)
                 .frame(width: 28, height: 28)
-                .background(Parallelogram(slant: 4).fill(color))
-            Text(text).font(Z.heavy(15)).foregroundColor(Z.text)
+                .background(iconShape.fill(tone.opacity(0.10)))
+                .overlay(iconShape.stroke(tone.opacity(0.20), lineWidth: 0.8))
+            Text(text)
+                .font(.system(size: 14.5, weight: .heavy))
+                .foregroundColor(color == Z.pink ? Z.pink : Z.text)
             Spacer()
             Image(systemName: "chevron.right")
-                .font(.system(size: 12, weight: .bold))
+                .font(.system(size: 11.5, weight: .bold))
                 .foregroundColor(Z.dim)
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 9)
-        .background(Parallelogram(slant: 6).fill(Z.panel2))
+        .padding(.horizontal, 11)
+        .padding(.vertical, 9.5)
+        .background(shape.fill(Z.panel2))
+        .overlay(shape.stroke(Z.ink.opacity(0.07), lineWidth: 0.9))
     }
 
     private func choice(_ title: String, on: Bool, color: Color, action: @escaping () -> Void) -> some View {
-        Button {
+        let shape = CutCornerShape.zzz(10)
+        return Button {
             Haptics.tap()
-            withAnimation(.easeOut(duration: 0.18)) { action() }
+            withAnimation(.spring(response: 0.24, dampingFraction: 0.84)) { action() }
         } label: {
             HStack {
-                Text(title).font(Z.heavy(15)).foregroundColor(on ? Z.paper : Z.text)
+                Text(title)
+                    .font(.system(size: 14.5, weight: on ? .black : .semibold))
+                    .foregroundColor(on ? Z.paper : Z.text)
                 Spacer()
                 if on {
-                    Image(systemName: "checkmark").font(.system(size: 13, weight: .black)).foregroundColor(Z.paper)
+                    Image(systemName: "checkmark")
+                        .font(.system(size: 12.5, weight: .black))
+                        .foregroundColor(Z.lime)
                 }
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 10.5)
-            .background(Parallelogram(slant: 6).fill(on ? color : Z.panel2))
+            .background(shape.fill(on ? Z.ink : Z.panel2))
+            .overlay(shape.stroke(Z.ink.opacity(on ? 0 : 0.07), lineWidth: 0.9))
         }
         .buttonStyle(.plain)
     }
@@ -615,22 +623,31 @@ struct PalaceIndexRow: View {
 
     var body: some View {
         let lang = state.lang
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 9) {
             Button(action: toggle) {
                 HStack(spacing: 10) {
                     Text(String(format: "%02d", palace))
-                        .font(Z.display(26))
-                        .foregroundColor(open ? Z.green : Z.text)
-                        .frame(width: 34, alignment: .leading)
+                        .font(Z.display(25))
+                        .foregroundColor(Z.text)
+                        .frame(width: 32, alignment: .leading)
                     ElementTag(element: Element.of(palace: palace), lang: lang, compact: true)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(Palace.shortName(palace, lang: lang)).font(Z.heavy(14)).foregroundColor(Z.text)
-                        Text(Palace.brief(palace, lang: lang)).font(.system(size: 11.5)).foregroundColor(Z.dim).lineLimit(2)
+                    VStack(alignment: .leading, spacing: 1.5) {
+                        Text(Palace.shortName(palace, lang: lang))
+                            .font(.system(size: 14, weight: .heavy))
+                            .foregroundColor(Z.text)
+                        Text(Palace.brief(palace, lang: lang))
+                            .font(.system(size: 11.5))
+                            .foregroundColor(Z.dim)
+                            .lineLimit(2)
                     }
                     Spacer()
-                    Image(systemName: open ? "minus" : "plus")
-                        .font(.system(size: 12, weight: .black))
-                        .foregroundColor(Z.dim)
+                    Image(systemName: "plus")
+                        .font(.system(size: 11, weight: .black))
+                        .foregroundColor(open ? Z.paper : Z.dim)
+                        .rotationEffect(.degrees(open ? 45 : 0))
+                        .frame(width: 24, height: 24)
+                        .background(Circle().fill(open ? Z.ink : Z.panel2))
+                        .animation(.spring(response: 0.26, dampingFraction: 0.80), value: open)
                 }
                 .contentShape(Rectangle())
             }
@@ -640,7 +657,7 @@ struct PalaceIndexRow: View {
                     .transition(.opacity.combined(with: .move(edge: .top)))
             }
             if palace < 12 {
-                Rectangle().fill(Z.line.opacity(0.75)).frame(height: 1)
+                Rectangle().fill(Z.line.opacity(0.7)).frame(height: 1)
             }
         }
     }
