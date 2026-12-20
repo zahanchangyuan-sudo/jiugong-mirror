@@ -2,7 +2,7 @@ import Foundation
 import SwiftUI
 import JiugongCore
 
-// MARK: - Persona 5 標題與斜切標籤
+// MARK: - 標題與斜切標籤（無五角星，絕區零螢光黃綠 × 曜墨 × 純白）
 
 struct SkewTag: View {
     let text: String
@@ -13,7 +13,7 @@ struct SkewTag: View {
     var body: some View {
         let autoFG: Color = {
             if let fg = fg { return fg }
-            if bg == Z.paper || bg == Z.panel2 || bg == Z.yellowFill { return Z.ink }
+            if bg == Z.paper || bg == Z.panel2 || bg == Z.yellowFill || bg == Z.lime || bg == Z.limeBright { return Z.ink }
             return Z.paper
         }()
         Text(text)
@@ -29,14 +29,14 @@ struct SkewTag: View {
     }
 }
 
-/// P5 高對比漫畫標籤（供卡片分類與九型標籤使用）
+/// 高對比斜切漫畫標籤（供卡片分類與九型標籤使用）
 struct HaloBadge: View {
     let text: String
-    var color: Color = Z.crimson
+    var color: Color = Z.lime
     var size: CGFloat = 11
 
     var body: some View {
-        let isLight = (color == Z.yellowFill)
+        let isLight = (color == Z.yellowFill || color == Z.lime || color == Z.limeBright)
         Text(text)
             .font(.system(size: size, weight: .black))
             .foregroundColor(isLight ? Z.ink : Z.paper)
@@ -57,48 +57,48 @@ struct HaloBadge: View {
 struct SectionHeader: View {
     let title: String
     var badge: String? = nil
-    var accent: Color = Z.crimson
+    var accent: Color = Z.lime
     var onRedBackground: Bool = false
 
     var body: some View {
         HStack(alignment: .center, spacing: 8) {
-            P5Star()
-                .fill(onRedBackground ? Z.paper : accent)
-                .frame(width: 14, height: 14)
-                .rotationEffect(.degrees(-12))
+            P5Slant(slant: 3)
+                .fill(onRedBackground ? Z.ink : (accent == Z.lime ? Z.lime : accent))
+                .frame(width: 9, height: 15)
+                .overlay(P5Slant(slant: 3).stroke(onRedBackground ? Z.paper : Z.ink, lineWidth: onRedBackground ? 1.2 : 1.4))
             Text(title)
                 .font(.system(size: 16, weight: .black))
-                .foregroundColor(onRedBackground ? Z.paper : Z.text)
-                .shadow(color: onRedBackground ? Z.ink : .clear, radius: 0, x: 2, y: 2)
+                .foregroundColor(onRedBackground ? Z.ink : Z.text)
+                .shadow(color: onRedBackground ? Z.paper.opacity(0.65) : .clear, radius: 0, x: 1.5, y: 1.5)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 4)
             if let badge = badge, !badge.isEmpty {
                 Text(badge)
                     .font(.system(size: 11, weight: .bold))
-                    .foregroundColor(onRedBackground ? Z.paper.opacity(0.88) : Z.dim)
+                    .foregroundColor(onRedBackground ? Z.ink.opacity(0.78) : Z.dim)
             }
         }
     }
 }
 
-/// Persona 5 怪盜預告信風格主標題銘牌（微傾曜墨底＋粗白漫畫框＋硬核底影）
+/// 漫畫預告信風格主標題銘牌（微傾曜墨底＋螢光黃綠首字標＋粗白漫畫框）
 struct ScreenHeader: View {
     let title: String
     let subtitle: String
-    var accent: Color = Z.crimson
+    var accent: Color = Z.lime
 
     var body: some View {
         let first = title.prefix(1)
         let rest = title.dropFirst()
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 0) {
-                HStack(spacing: 2) {
+                HStack(spacing: 4) {
                     Text(String(first))
-                        .font(.system(size: 31, weight: .black))
-                        .foregroundColor(Z.paper)
+                        .font(.system(size: 30, weight: .black))
+                        .foregroundColor(Z.ink)
                         .padding(.horizontal, 7)
                         .padding(.vertical, 1)
-                        .background(P5Slant(slant: 4).fill(Z.crimson))
+                        .background(P5Slant(slant: 4).fill(Z.lime))
                         .rotationEffect(.degrees(-5))
                     Text(String(rest))
                         .font(.system(size: 28, weight: .black))
@@ -145,7 +145,7 @@ struct ScreenHeader: View {
     }
 }
 
-// MARK: - 表單與按鈕（Persona 5 預告信按鈕與銳利輸入框）
+// MARK: - 表單與按鈕
 
 struct ZButton: View {
     let title: String
@@ -154,17 +154,18 @@ struct ZButton: View {
     let action: () -> Void
 
     var body: some View {
-        let isCrimson = (color == Z.crimson || color == Z.red || color == Z.pink)
+        let isLight = (color == Z.lime || color == Z.limeBright || color == Z.yellowFill)
+        let fg: Color = isLight ? Z.ink : Z.paper
+        let strokeColor: Color = isLight ? Z.ink : Z.paper
         Button {
             Haptics.heavy()
             dismissKeyboard()
             action()
         } label: {
             HStack(spacing: 12) {
-                P5Star()
-                    .fill(isCrimson ? Z.paper : Z.crimsonBright)
-                    .frame(width: 16, height: 16)
-                    .rotationEffect(.degrees(-12))
+                P5Slant(slant: 3.5)
+                    .fill(isLight ? Z.ink : Z.lime)
+                    .frame(width: 8, height: 18)
                 Text(title)
                     .font(.system(size: 18, weight: .black))
                     .tracking(0.6)
@@ -173,7 +174,7 @@ struct ZButton: View {
                 Image(systemName: icon)
                     .font(.system(size: 16, weight: .black))
             }
-            .foregroundColor(Z.paper)
+            .foregroundColor(fg)
             .padding(.horizontal, 20)
             .padding(.vertical, 14)
             .background {
@@ -181,7 +182,7 @@ struct ZButton: View {
                     P5Quad.banner.fill(Z.ink).offset(x: 5, y: 5)
                     P5Quad.banner.fill(Z.paper).offset(x: 2, y: 2)
                     P5Quad.banner.fill(color)
-                    P5Quad.banner.stroke(Z.paper, lineWidth: 2.4)
+                    P5Quad.banner.stroke(strokeColor, lineWidth: 2.4)
                 }
             }
             .rotationEffect(.degrees(-0.8))
@@ -194,17 +195,17 @@ struct ZTextField: View {
     let placeholder: String
     @Binding var text: String
     var icon: String = "person.crop.square.fill"
-    var accent: Color = Z.crimson
+    var accent: Color = Z.ink
 
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: icon)
                 .font(.system(size: 15, weight: .black))
-                .foregroundColor(Z.crimson)
+                .foregroundColor(Z.limeText)
             TextField("", text: $text, prompt: Text(placeholder).foregroundColor(Z.dim.opacity(0.75)))
                 .font(.system(size: 15.5, weight: .bold))
                 .foregroundColor(Z.text)
-                .tint(Z.crimson)
+                .tint(Z.ink)
                 .submitLabel(.done)
                 .onSubmit { dismissKeyboard() }
             if !text.isEmpty {
@@ -277,7 +278,7 @@ struct CloseButton: View {
     }
 }
 
-// MARK: - 自適應關鍵詞標籤流（P5 漫畫斜切標籤，防長外語溢出）
+// MARK: - 自適應關鍵詞標籤流（斜切漫畫標籤，防長外語溢出）
 
 struct FlowLayout: Layout {
     var spacing: CGFloat = 7
@@ -319,20 +320,20 @@ struct FlowLayout: Layout {
 
 struct KeywordChips: View {
     let words: [String]
-    var color: Color = Z.crimson
+    var color: Color = Z.lime
 
     var body: some View {
-        let primaryFill = (color == Z.yellowFill) ? Z.ink : color
+        let isLightFill = (color == Z.yellowFill || color == Z.lime || color == Z.limeBright)
         FlowLayout(spacing: 7) {
             ForEach(Array(words.enumerated()), id: \.offset) { i, w in
                 let primary = i < 3
                 Text(w)
                     .font(.system(size: 12.5, weight: primary ? .black : .bold))
-                    .foregroundColor(primary ? Z.paper : Z.text)
+                    .foregroundColor(primary ? (isLightFill ? Z.ink : Z.paper) : Z.text)
                     .padding(.horizontal, 11)
                     .padding(.vertical, 5.5)
                     .background(
-                        P5Slant(slant: 4.5).fill(primary ? primaryFill : Z.panel2)
+                        P5Slant(slant: 4.5).fill(primary ? color : Z.panel2)
                     )
                     .overlay(
                         P5Slant(slant: 4.5).stroke(Z.ink, lineWidth: primary ? 1.5 : 1.2)
@@ -364,7 +365,7 @@ struct ScreenScaffold<Content: View>: View {
     }
 }
 
-// MARK: - 底欄專屬 P5 銳利向量圖標（統一粗筆畫，運程無左右兩點）
+// MARK: - 底欄專屬銳利向量圖標（統一粗筆畫，運程無左右兩點）
 
 struct ZTabGlyph: View {
     let index: Int
@@ -382,7 +383,7 @@ struct ZTabGlyph: View {
 
             switch index {
             case 0:
-                // 今日：怪盜太陽星芒
+                // 今日：太陽星芒
                 let rCore: CGFloat = 3.6
                 ctx.fill(Path(ellipseIn: CGRect(x: cx - rCore, y: cy - rCore, width: rCore * 2, height: rCore * 2)),
                          with: .color(color))
@@ -463,38 +464,65 @@ struct ZTabGlyph: View {
     }
 }
 
-// MARK: - 註冊頁怪盜星盤徽記（P5 緋紅 × 曜墨 × 純白）
+// MARK: - 註冊頁空洞星芒白晝盤徽記（與 13 號 App 圖標完全呼應，無五角星）
 
 struct DialCrest: View {
     var size: CGFloat = 100
 
+    private func star4(center c: CGPoint, outer: CGFloat, inner: CGFloat) -> Path {
+        var p = Path()
+        for i in 0..<8 {
+            let a = -Double.pi / 2 + Double(i) * (.pi / 4)
+            let r = (i % 2 == 0) ? outer : inner
+            let pt = CGPoint(x: c.x + CGFloat(cos(a)) * r, y: c.y + CGFloat(sin(a)) * r)
+            if i == 0 { p.move(to: pt) } else { p.addLine(to: pt) }
+        }
+        p.closeSubpath()
+        return p
+    }
+
     var body: some View {
-        ZStack {
-            P5Star()
-                .fill(Z.ink)
-                .frame(width: size * 1.04, height: size * 1.04)
-                .rotationEffect(.degrees(-8))
-                .offset(x: 5, y: 5)
+        Canvas { ctx, sz in
+            let c = CGPoint(x: sz.width / 2 - 1.5, y: sz.height / 2 - 1.5)
+            let r = min(sz.width, sz.height) / 2 - 5
 
-            P5Star()
-                .fill(Z.paper)
-                .frame(width: size * 1.02, height: size * 1.02)
-                .rotationEffect(.degrees(-8))
+            // 曜墨錯位硬影
+            let shRect = CGRect(x: c.x - r + 4.5, y: c.y - r + 4.5, width: r * 2, height: r * 2)
+            ctx.fill(Path(ellipseIn: shRect), with: .color(Z.ink))
 
-            P5Star()
-                .fill(Z.ink)
-                .frame(width: size * 0.88, height: size * 0.88)
-                .rotationEffect(.degrees(-8))
+            // 純白錶盤與曜墨粗框
+            let outerRect = CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2)
+            ctx.fill(Path(ellipseIn: outerRect), with: .color(Z.panel))
+            ctx.stroke(Path(ellipseIn: outerRect), with: .color(Z.ink), lineWidth: r * 0.075)
 
-            P5Star()
-                .fill(Z.crimson)
-                .frame(width: size * 0.56, height: size * 0.56)
-                .rotationEffect(.degrees(12))
+            // 內精密細環
+            let ringR = r * 0.80
+            ctx.stroke(Path(ellipseIn: CGRect(x: c.x - ringR, y: c.y - ringR, width: ringR * 2, height: ringR * 2)),
+                       with: .color(Z.line), lineWidth: 1.0)
 
-            Text("M")
-                .font(Z.display(size * 0.38))
-                .foregroundColor(Z.paper)
-                .shadow(color: Z.ink, radius: 0, x: 2.5, y: 2.5)
+            // 十二宮方位刻度
+            for k in 0..<12 {
+                let a = -Double.pi / 2 + Double(k) * (.pi / 6)
+                let cardinal = (k % 3 == 0)
+                let r0 = r * (cardinal ? 0.75 : 0.81)
+                let r1 = r * 0.90
+                var tick = Path()
+                tick.move(to: CGPoint(x: c.x + CGFloat(cos(a)) * r0, y: c.y + CGFloat(sin(a)) * r0))
+                tick.addLine(to: CGPoint(x: c.x + CGFloat(cos(a)) * r1, y: c.y + CGFloat(sin(a)) * r1))
+                ctx.stroke(tick, with: .color(Z.ink),
+                           style: StrokeStyle(lineWidth: cardinal ? r * 0.056 : r * 0.034, lineCap: .round))
+            }
+
+            // 絕區零空洞四角星芒（玫粉故障錯位＋曜墨外星＋螢光黃綠內星＋軸心點）
+            let sOut = r * 0.63
+            let sIn = r * 0.19
+            ctx.fill(star4(center: CGPoint(x: c.x + r * 0.055, y: c.y + r * 0.055), outer: sOut, inner: sIn),
+                     with: .color(Z.pink))
+            ctx.fill(star4(center: c, outer: sOut, inner: sIn), with: .color(Z.ink))
+            ctx.fill(star4(center: c, outer: r * 0.35, inner: r * 0.108), with: .color(Z.lime))
+            let pr = r * 0.045
+            ctx.fill(Path(ellipseIn: CGRect(x: c.x - pr, y: c.y - pr, width: pr * 2, height: pr * 2)),
+                     with: .color(Z.ink))
         }
         .frame(width: size, height: size)
     }

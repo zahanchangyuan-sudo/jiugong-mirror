@@ -9,8 +9,8 @@ struct JiugongApp: App {
         WindowGroup {
             RootView()
                 .environmentObject(state)
-                .preferredColorScheme(.dark)
-                .tint(Z.crimson)
+                .preferredColorScheme(.light)
+                .tint(Z.ink)
         }
     }
 }
@@ -88,7 +88,7 @@ private extension View {
     }
 }
 
-/// Persona 5 怪盜指令底欄：對齊俐落的曜墨外框＋粗白描邊＋彈動緋紅斜切選中塊
+/// 街頭高對比指令底欄：對齊俐落的曜墨外框＋粗白描邊＋彈動螢光黃綠斜切選中塊
 struct ZTabBar: View {
     @EnvironmentObject var state: AppState
     @Binding var selection: Tab
@@ -121,7 +121,7 @@ struct ZTabBar: View {
             withAnimation(.spring(response: 0.28, dampingFraction: 0.78)) { selection = tab }
         } label: {
             VStack(spacing: 3) {
-                ZTabGlyph(index: tab.rawValue, color: on ? Z.paper : Z.paper.opacity(0.68), active: on)
+                ZTabGlyph(index: tab.rawValue, color: on ? Z.ink : Z.paper.opacity(0.72), active: on)
                     .frame(width: 20, height: 19, alignment: .center)
                 Text(tab.title(state.t))
                     .font(.system(size: 10.5, weight: .black))
@@ -130,15 +130,15 @@ struct ZTabBar: View {
                     .frame(height: 13.5, alignment: .center)
             }
             .padding(.horizontal, 4)
-            .foregroundColor(on ? Z.paper : Z.paper.opacity(0.68))
+            .foregroundColor(on ? Z.ink : Z.paper.opacity(0.72))
             .frame(maxWidth: .infinity)
             .frame(height: 44)
             .contentShape(Rectangle())
             .background {
                 if on {
                     P5Slant(slant: 7)
-                        .fill(Z.crimson)
-                        .overlay(P5Slant(slant: 7).stroke(Z.paper, lineWidth: 1.8))
+                        .fill(Z.lime)
+                        .overlay(P5Slant(slant: 7).stroke(Z.paper, lineWidth: 1.5))
                         .rotationEffect(.degrees(-2))
                         .matchedGeometryEffect(id: "tab", in: ns)
                 }
@@ -148,7 +148,7 @@ struct ZTabBar: View {
     }
 }
 
-// MARK: - 首次註冊與覺醒揭曉儀式
+// MARK: - 首次註冊與揭曉儀式
 
 struct RegisterView: View {
     @EnvironmentObject var state: AppState
@@ -159,7 +159,7 @@ struct RegisterView: View {
     var body: some View {
         let t = state.t
         ZStack {
-            ZBackground(accent: Z.crimson)
+            ZBackground(accent: Z.lime)
                 .onTapGesture { dismissKeyboard() }
 
             ScrollView(showsIndicators: false) {
@@ -198,10 +198,10 @@ struct RegisterView: View {
                         .popIn(0.09)
 
                     VStack(alignment: .leading, spacing: 14) {
-                        SectionHeader(title: t("稱呼", "Name", "Nombre", "Nome"), accent: Z.crimson)
+                        SectionHeader(title: t("稱呼", "Name", "Nombre", "Nome"), accent: Z.lime)
                         ZTextField(placeholder: t("你的名字（可留空）", "Your name (optional)", "Tu nombre (opcional)", "Il tuo nome (facoltativo)"),
                                    text: $name)
-                        SectionHeader(title: t("出生日期（西曆）", "Date of birth", "Fecha de nacimiento", "Data di nascita"), accent: Z.crimson)
+                        SectionHeader(title: t("出生日期（西曆）", "Date of birth", "Fecha de nacimiento", "Data di nascita"), accent: Z.lime)
                         BirthWheel(date: $date, lang: state.lang)
                     }
                     .zPanel()
@@ -252,8 +252,8 @@ struct LangPicker: View {
                         .background {
                             if on {
                                 P5Slant(slant: 6)
-                                    .fill(Z.paper)
-                                    .overlay(P5Slant(slant: 6).stroke(Z.ink, lineWidth: 1.5))
+                                    .fill(Z.lime)
+                                    .overlay(P5Slant(slant: 6).stroke(Z.paper, lineWidth: 1.5))
                                     .matchedGeometryEffect(id: "langPill", in: langNS)
                             }
                         }
@@ -272,7 +272,7 @@ struct LangPicker: View {
     }
 }
 
-/// 覺醒揭曉儀式：只顯示西曆出生年月日與靈數、九型人格（不顯示三柱數字）。
+/// 揭曉儀式：只顯示西曆出生年月日與靈數、九型人格（不顯示三柱數字，無五角星）。
 struct RevealView: View {
     @EnvironmentObject var state: AppState
     let profile: Profile
@@ -293,7 +293,7 @@ struct RevealView: View {
         ]
 
         ZStack {
-            ZBackground(accent: Z.crimson)
+            ZBackground(accent: Z.lime)
 
             VStack(spacing: 0) {
                 HStack {
@@ -317,13 +317,13 @@ struct RevealView: View {
                 Spacer()
                 if step < 5 {
                     VStack(alignment: .leading, spacing: 14) {
-                        SectionHeader(title: t("正在定盤…", "Decoding birth chart…", "Calculando carta…", "Lettura in corso…"), accent: Z.crimson)
+                        SectionHeader(title: t("正在定盤…", "Decoding birth chart…", "Calculando carta…", "Lettura in corso…"), accent: Z.lime)
                         HStack(spacing: 10) {
                             ForEach(0..<3, id: \.self) { i in
                                 VStack(spacing: 4) {
                                     Text(parts[i].0)
                                         .font(.system(size: 11, weight: .black))
-                                        .foregroundColor(step > i ? Z.crimson : Z.dim)
+                                        .foregroundColor(step > i ? Z.limeText : Z.dim)
                                     Text(verbatim: step > i ? parts[i].1 : "····")
                                         .font(Z.display(i == 0 ? 36 : 42))
                                         .foregroundColor(step > i ? Z.text : Z.line)
@@ -338,7 +338,7 @@ struct RevealView: View {
                         }
                         if step > 3 {
                             HStack {
-                                SkewTag(text: t.lifeNumber, bg: Z.crimson)
+                                SkewTag(text: t.lifeNumber, bg: Z.lime, fg: Z.ink)
                                 Spacer()
                                 Text(verbatim: "\(d.lifeNumber)")
                                     .font(Z.display(46))
@@ -350,33 +350,33 @@ struct RevealView: View {
                     .zPanel()
                     .padding(.horizontal, 18)
                 } else {
-                    VStack(spacing: 10) {
+                    VStack(spacing: 12) {
                         ZStack {
-                            P5Star()
+                            P5Quad.banner
                                 .fill(Z.ink)
-                                .frame(width: 210, height: 210)
-                                .rotationEffect(.degrees(-12))
-                                .offset(x: 6, y: 6)
-                            P5Star()
+                                .frame(width: 176, height: 176)
+                                .rotationEffect(.degrees(-6))
+                                .offset(x: 7, y: 7)
+                            P5Quad.banner
                                 .fill(Z.paper)
-                                .frame(width: 206, height: 206)
-                                .rotationEffect(.degrees(-12))
-                            P5Star()
+                                .frame(width: 174, height: 174)
+                                .rotationEffect(.degrees(-6))
+                            P5Quad.banner
                                 .fill(Z.ink)
-                                .frame(width: 184, height: 184)
-                                .rotationEffect(.degrees(-12))
+                                .frame(width: 160, height: 160)
+                                .rotationEffect(.degrees(-6))
                             Text(verbatim: "\(type)")
-                                .font(Z.display(140))
-                                .foregroundColor(Z.crimsonBright)
+                                .font(Z.display(138))
+                                .foregroundColor(Z.lime)
                                 .offset(x: 4, y: 4)
                             Text(verbatim: "\(type)")
-                                .font(Z.display(140))
+                                .font(Z.display(138))
                                 .foregroundColor(Z.paper)
                         }
-                        .frame(height: 215)
+                        .frame(height: 196)
                         .transition(.scale(scale: 1.8).combined(with: .opacity))
 
-                        SkewTag(text: "\(t.lifeNumber) \(d.lifeNumber)  ·  \(Enneagram.label(type, lang: lang))", bg: Z.ink, size: 12)
+                        SkewTag(text: "\(t.lifeNumber) \(d.lifeNumber)  ·  \(Enneagram.label(type, lang: lang))", bg: Z.ink, fg: Z.lime, size: 12)
 
                         Text(Enneagram.name(type, lang: lang))
                             .font(.system(size: lang == .zh ? 34 : 26, weight: .black))
@@ -396,8 +396,7 @@ struct RevealView: View {
 
                         Text(Enneagram.tagline(type, lang: lang))
                             .font(.system(size: 13.5, weight: .black))
-                            .foregroundColor(Z.paper)
-                            .shadow(color: Z.ink, radius: 0, x: 1.5, y: 1.5)
+                            .foregroundColor(Z.ink)
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, 26)
                     }
@@ -445,7 +444,7 @@ struct ProfileEditor: View {
     var body: some View {
         let t = state.t
         ZStack {
-            ZBackground(accent: Z.crimson)
+            ZBackground(accent: Z.lime)
                 .onTapGesture { dismissKeyboard() }
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 16) {
@@ -457,10 +456,10 @@ struct ProfileEditor: View {
                             .padding(.top, 8)
                     }
                     VStack(alignment: .leading, spacing: 14) {
-                        SectionHeader(title: t("稱呼", "Name", "Nombre", "Nome"), accent: Z.crimson)
+                        SectionHeader(title: t("稱呼", "Name", "Nombre", "Nome"), accent: Z.lime)
                         ZTextField(placeholder: t("你的名字（可留空）", "Your name (optional)", "Tu nombre (opcional)", "Il tuo nome (facoltativo)"),
                                    text: $name)
-                        SectionHeader(title: t("出生日期（西曆）", "Date of birth", "Fecha de nacimiento", "Data di nascita"), accent: Z.crimson)
+                        SectionHeader(title: t("出生日期（西曆）", "Date of birth", "Fecha de nacimiento", "Data di nascita"), accent: Z.lime)
                         BirthWheel(date: $date, lang: state.lang)
                     }
                     .zPanel()

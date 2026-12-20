@@ -32,7 +32,7 @@ struct RowDetailView: View {
         let vc = r.verdict.color
 
         ZStack {
-            ZBackground(accent: Z.crimson)
+            ZBackground(accent: Z.lime)
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 16) {
                     HStack(alignment: .center, spacing: 8) {
@@ -220,14 +220,14 @@ struct TriggerCard: View {
                 if let span = triggers.span {
                     Text(verbatim: span)
                         .font(Z.mono(11, .bold))
-                        .foregroundColor(Z.crimson)
+                        .foregroundColor(Z.limeText)
                 }
             }
             ForEach(Array(triggers.items.enumerated()), id: \.offset) { _, item in
                 NavigationLink {
                     RowDetailView(row: item.row, displayPalace: item.palace, context: title)
                 } label: {
-                    RowLine(row: item.row, lang: state.lang, palace: item.palace, accent: Z.crimson)
+                    RowLine(row: item.row, lang: state.lang, palace: item.palace, accent: Z.lime)
                 }
                 .buttonStyle(PressStyle())
             }
@@ -249,7 +249,7 @@ struct PalaceInfoSheet: View {
         let p = item.palace
 
         ZStack {
-            ZBackground(accent: Z.crimson)
+            ZBackground(accent: Z.lime)
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 16) {
                     HStack {
@@ -262,11 +262,11 @@ struct PalaceInfoSheet: View {
                         ZStack {
                             Text(String(format: "%02d", p))
                                 .font(Z.display(84))
-                                .foregroundColor(Z.ink.opacity(0.14))
+                                .foregroundColor(Z.lime)
                                 .offset(x: 4, y: 4)
                             Text(String(format: "%02d", p))
                                 .font(Z.display(84))
-                                .foregroundColor(Z.crimson)
+                                .foregroundColor(Z.ink)
                         }
                         .frame(minWidth: 74)
 
@@ -285,8 +285,8 @@ struct PalaceInfoSheet: View {
 
                     VStack(alignment: .leading, spacing: 12) {
                         SectionHeader(title: t("宮位完整含義", "All Keywords", "Todos los Significados", "Tutti i Significati"),
-                                      accent: Z.crimson)
-                        KeywordChips(words: Palace.keywords(p, lang: lang), color: Z.crimson)
+                                      accent: Z.lime)
+                        KeywordChips(words: Palace.keywords(p, lang: lang), color: Z.lime)
                     }
                     .zPanel(padding: 15)
                 }
@@ -297,7 +297,7 @@ struct PalaceInfoSheet: View {
     }
 }
 
-// MARK: - 九型人格完整百科（P5 CONFIDANT 協作者檔案風格）
+// MARK: - 九型人格完整百科（協作者檔案風格）
 
 struct EnneagramDetailView: View {
     @EnvironmentObject var state: AppState
@@ -310,7 +310,7 @@ struct EnneagramDetailView: View {
         let t = state.t
 
         ZStack {
-            ZBackground(accent: Z.crimson)
+            ZBackground(accent: Z.lime)
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 16) {
                     HStack(alignment: .center) {
@@ -319,16 +319,16 @@ struct EnneagramDetailView: View {
                         CloseButton { dismiss() }
                     }
 
-                    // 頂部 P5 協作者銘牌
+                    // 頂部協作者銘牌
                     HStack(alignment: .center, spacing: 14) {
                         ZStack {
-                            P5Star()
-                                .fill(Z.crimson.opacity(0.28))
-                                .frame(width: 82, height: 82)
-                                .rotationEffect(.degrees(-14))
+                            P5Slant(slant: 22)
+                                .fill(Z.lime.opacity(0.16))
+                                .frame(width: 56, height: 112)
+                                .rotationEffect(.degrees(12))
                             Text(verbatim: "\(type)")
                                 .font(Z.display(74))
-                                .foregroundColor(Z.crimson)
+                                .foregroundColor(Z.lime)
                                 .offset(x: 3, y: 3)
                             Text(verbatim: "\(type)")
                                 .font(Z.display(74))
@@ -337,10 +337,11 @@ struct EnneagramDetailView: View {
                         }
                         .frame(width: 82, height: 92)
                         .background(P5Quad.alt.fill(Z.ink))
+                        .clipShape(P5Quad.alt)
                         .overlay(P5Quad.alt.stroke(Z.ink, lineWidth: 2))
 
                         VStack(alignment: .leading, spacing: 5) {
-                            SkewTag(text: Enneagram.label(type, lang: lang), bg: Z.crimson, size: 11)
+                            SkewTag(text: Enneagram.label(type, lang: lang), bg: Z.lime, fg: Z.ink, size: 11)
                             Text(Enneagram.name(type, lang: lang))
                                 .font(.system(size: lang == .zh ? 25 : 20, weight: .black))
                                 .foregroundColor(Z.text)
@@ -357,7 +358,7 @@ struct EnneagramDetailView: View {
                     .zPanel(padding: 14)
                     .popIn()
 
-                    // 1–9 型 P5 曜墨緋紅滑動軌道
+                    // 1–9 型曜墨螢光黃綠滑動軌道
                     HStack(spacing: 2.5) {
                         ForEach(1...Enneagram.count, id: \.self) { n in
                             let on = (n == type)
@@ -368,14 +369,14 @@ struct EnneagramDetailView: View {
                             } label: {
                                 Text(verbatim: "\(n)")
                                     .font(Z.display(22))
-                                    .foregroundColor(on ? Z.paper : Z.paper.opacity(0.66))
+                                    .foregroundColor(on ? Z.ink : Z.paper.opacity(0.68))
                                     .frame(maxWidth: .infinity)
                                     .frame(height: 36)
                                     .background {
                                         if on {
                                             P5Slant(slant: 5)
-                                                .fill(Z.crimson)
-                                                .overlay(P5Slant(slant: 5).stroke(Z.paper, lineWidth: 1.6))
+                                                .fill(Z.lime)
+                                                .overlay(P5Slant(slant: 5).stroke(Z.paper, lineWidth: 1.5))
                                                 .matchedGeometryEffect(id: "typePill", in: typeNS)
                                         }
                                     }
@@ -393,7 +394,7 @@ struct EnneagramDetailView: View {
                     }
 
                     VStack(alignment: .leading, spacing: 10) {
-                        SectionHeader(title: t("人格概述", "Overview", "Resumen", "Panoramica"), accent: Z.crimson)
+                        SectionHeader(title: t("人格概述", "Overview", "Resumen", "Panoramica"), accent: Z.lime)
                         Text(Enneagram.summary(type, lang: lang))
                             .font(.system(size: 14.5, weight: .semibold))
                             .foregroundColor(Z.text.opacity(0.92))
@@ -431,13 +432,13 @@ struct EnneagramDetailView: View {
 
     private func sectionColor(_ i: Int) -> Color {
         let title = Enneagram.sectionTitle(i, lang: .zh)
-        if title.contains("不健康") || title.contains("壓力") { return Z.crimson }
+        if title.contains("不健康") || title.contains("壓力") { return Z.pink }
         if title.contains("健康") || title.contains("提升") || title.contains("安定") { return Z.green }
         return Z.ink
     }
 }
 
-/// 命盤／合盤頁上的 P5 協作者阿爾卡納（CONFIDANT）入口卡。
+/// 命盤／合盤頁上的協作者阿爾卡納入口卡。
 struct EnneagramCard: View {
     @EnvironmentObject var state: AppState
     let lifeNumber: Int
@@ -456,13 +457,13 @@ struct EnneagramCard: View {
         } label: {
             HStack(spacing: 13) {
                 ZStack {
-                    P5Star()
-                        .fill(Z.crimson.opacity(0.32))
-                        .frame(width: 62, height: 62)
-                        .rotationEffect(.degrees(-14))
+                    P5Slant(slant: 18)
+                        .fill(Z.lime.opacity(0.16))
+                        .frame(width: 44, height: 92)
+                        .rotationEffect(.degrees(12))
                     Text(verbatim: "\(type)")
                         .font(Z.display(56))
-                        .foregroundColor(Z.crimson)
+                        .foregroundColor(Z.lime)
                         .offset(x: 2.5, y: 2.5)
                     Text(verbatim: "\(type)")
                         .font(Z.display(56))
@@ -470,10 +471,11 @@ struct EnneagramCard: View {
                 }
                 .frame(width: 64, height: 74)
                 .background(P5Quad.alt.fill(Z.ink))
+                .clipShape(P5Quad.alt)
                 .overlay(P5Quad.alt.stroke(Z.ink, lineWidth: 2))
 
                 VStack(alignment: .leading, spacing: 4.5) {
-                    SkewTag(text: tagText, bg: Z.crimson, size: 10.5)
+                    SkewTag(text: tagText, bg: Z.lime, fg: Z.ink, size: 10.5)
                     Text(Enneagram.name(type, lang: lang))
                         .font(.system(size: lang == .zh ? 21 : 17.5, weight: .black))
                         .foregroundColor(Z.text)

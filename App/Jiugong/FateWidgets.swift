@@ -3,7 +3,7 @@ import JiugongCore
 
 // 命盤與運勢共用元件 —— 嚴格只呈現結果（宮位、好／正／壞、果與因、宮位含義），絕不顯示三柱數字與任何推算過程。
 
-/// Persona 5 漫畫判定印章（高對比斜切字標＋硬核壓縮斜體數字）
+/// 漫畫判定印章（高對比斜切字標＋硬核壓縮斜體數字）
 struct VerdictBadge: View {
     let reading: Reading
     let lang: Lang
@@ -70,7 +70,7 @@ struct ElementTag: View {
     }
 }
 
-/// P5 曜墨漫畫宮位方塊：支援純數字模式（今日運勢無五行）與完整模式；十二宮邊框完全統一無例外。
+/// 曜墨漫畫宮位方塊：支援純數字模式（今日運勢無五行）與完整模式；十二宮邊框完全統一無例外。
 struct PalaceMark: View {
     let palace: Int
     let lang: Lang
@@ -83,12 +83,12 @@ struct PalaceMark: View {
         VStack(spacing: 0) {
             Text(verbatim: "\(palace)")
                 .font(Z.display(showElement ? size * 0.54 : size * 0.64))
-                .foregroundColor(highlight ? Z.paper : Z.text)
+                .foregroundColor(Z.text)
                 .contentTransition(.numericText())
             if showElement {
                 Text(e.name(lang))
                     .font(.system(size: lang == .zh ? size * 0.20 : size * 0.14, weight: .black))
-                    .foregroundColor(highlight ? Z.paper.opacity(0.88) : Z.dim)
+                    .foregroundColor(highlight ? Z.ink.opacity(0.75) : Z.dim)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
             }
@@ -97,7 +97,7 @@ struct PalaceMark: View {
         .background {
             ZStack {
                 P5Quad.alt.fill(Z.ink).offset(x: 2.5, y: 2.5)
-                P5Quad.alt.fill(highlight ? Z.crimson : Z.panel2)
+                P5Quad.alt.fill(highlight ? Z.lime : Z.panel2)
                 P5Quad.alt.stroke(Z.ink, lineWidth: 2)
             }
         }
@@ -110,7 +110,7 @@ struct PalaceList: View {
     let rows: [PalaceRow]
     let lang: Lang
     var highlightIndex: Int? = nil
-    var accent: Color = Z.crimson
+    var accent: Color = Z.lime
     var label: (Int) -> String? = { _ in nil }
     let onTap: (Int, PalaceRow) -> Void
 
@@ -137,7 +137,7 @@ struct RowLine: View {
     var palace: Int? = nil
     var label: String? = nil
     var highlight = false
-    var accent: Color = Z.crimson
+    var accent: Color = Z.lime
 
     var body: some View {
         let p = palace ?? row.palace
@@ -148,10 +148,11 @@ struct RowLine: View {
                     if let label = label, !label.isEmpty {
                         Text(verbatim: label)
                             .font(.system(size: 11, weight: .black).monospacedDigit())
-                            .foregroundColor(Z.paper)
+                            .foregroundColor(highlight ? Z.ink : Z.paper)
                             .padding(.horizontal, 7.5)
                             .padding(.vertical, 2)
-                            .background(P5Slant(slant: 4).fill(highlight ? Z.crimson : Z.ink))
+                            .background(P5Slant(slant: 4).fill(highlight ? Z.lime : Z.ink))
+                            .overlay(P5Slant(slant: 4).stroke(highlight ? Z.ink : .clear, lineWidth: highlight ? 1.2 : 0))
                     }
                     Text(Palace.shortName(p, lang: lang))
                         .font(.system(size: 14.5, weight: .black))
@@ -181,14 +182,14 @@ struct RowLine: View {
     }
 }
 
-/// 時間段運勢摘要卡（月運／流年／大運）：P5 漫畫雙框純白卡片＋斜切標籤＋因果提示條。
+/// 時間段運勢摘要卡（月運／流年／大運）：漫畫雙框純白卡片＋斜切標籤＋因果提示條。
 struct SummaryCard: View {
     let tag: String
     let title: String
     let caption: String?
     let row: PalaceRow
     let lang: Lang
-    var accent: Color = Z.crimson
+    var accent: Color = Z.lime
     var palaceHint: String? = nil
     var showElement: Bool = true
     let onTap: () -> Void
@@ -262,9 +263,9 @@ struct SummaryCard: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 6) {
-                    P5Star()
+                    P5Slant(slant: 2.5)
                         .fill(vc)
-                        .frame(width: 11, height: 11)
+                        .frame(width: 6, height: 11)
                     Text("\(t.effectWord) \(t.palaceNamed(row.reading.result))  ◂  \(t.causeWord) \(t.palaceNamed(row.reading.cause))")
                         .font(.system(size: 12.5, weight: .black))
                         .foregroundColor(Z.text)
@@ -273,7 +274,7 @@ struct SummaryCard: View {
                 Text(Palace.brief(row.reading.result, lang: lang))
                     .font(.system(size: 11.5, weight: .semibold))
                     .foregroundColor(Z.dim)
-                    .padding(.leading, 17)
+                    .padding(.leading, 12)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.horizontal, 12)
@@ -292,7 +293,7 @@ struct SummaryCard: View {
     }
 }
 
-/// P5 日曆風格年份切換器。
+/// 日曆風格年份切換器。
 struct YearStepper: View {
     @Binding var year: Int
     let title: String
@@ -325,7 +326,7 @@ struct YearStepper: View {
                                 .foregroundColor(Z.ink)
                                 .padding(.horizontal, 8.5)
                                 .padding(.vertical, 3)
-                                .background(P5Slant(slant: 4).fill(Z.yellowFill))
+                                .background(P5Slant(slant: 4).fill(Z.lime))
                                 .overlay(P5Slant(slant: 4).stroke(Z.paper, lineWidth: 1.3))
                         }
                         .buttonStyle(PressStyle())
@@ -335,7 +336,7 @@ struct YearStepper: View {
                 if let b = birthYear, year >= b {
                     Text(t("\(year - b)歲", "age \(year - b)", "\(year - b) años", "\(year - b) anni"))
                         .font(Z.mono(10.5, .bold))
-                        .foregroundColor(Z.crimsonBright)
+                        .foregroundColor(Z.lime)
                         .contentTransition(.numericText())
                 }
             }
@@ -352,20 +353,20 @@ struct YearStepper: View {
         } label: {
             Image(systemName: icon)
                 .font(.system(size: 14, weight: .black))
-                .foregroundColor(Z.paper)
+                .foregroundColor(Z.ink)
                 .frame(width: 40, height: 38)
-                .background(P5Slant(slant: 6).fill(Z.crimson))
-                .overlay(P5Slant(slant: 6).stroke(Z.paper, lineWidth: 1.8))
+                .background(P5Slant(slant: 6).fill(Z.lime))
+                .overlay(P5Slant(slant: 6).stroke(Z.paper, lineWidth: 1.6))
         }
         .buttonStyle(PressStyle())
     }
 }
 
-/// P5 斜切指令分段切換器（曜墨軌道＋緋紅彈動斜切滑塊）。
+/// 斜切指令分段切換器（曜墨軌道＋螢光黃綠彈動斜切滑塊）。
 struct ZSegment: View {
     let titles: [String]
     @Binding var selection: Int
-    var accent: Color = Z.crimson
+    var accent: Color = Z.lime
     @Namespace private var segNS
 
     var body: some View {
@@ -382,14 +383,14 @@ struct ZSegment: View {
                         .font(.system(size: 14, weight: .black))
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
-                        .foregroundColor(on ? Z.paper : Z.paper.opacity(0.68))
+                        .foregroundColor(on ? Z.ink : Z.paper.opacity(0.72))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 10)
                         .background {
                             if on {
                                 P5Slant(slant: 7)
-                                    .fill(Z.crimson)
-                                    .overlay(P5Slant(slant: 7).stroke(Z.paper, lineWidth: 1.8))
+                                    .fill(Z.lime)
+                                    .overlay(P5Slant(slant: 7).stroke(Z.paper, lineWidth: 1.5))
                                     .matchedGeometryEffect(id: "segPill", in: segNS)
                             }
                         }

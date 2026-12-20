@@ -50,7 +50,7 @@ struct TodayView: View {
             SummaryCard(tag: t("流年", "YEAR", "AÑO", "ANNO"),
                         title: t("\(y)年流年", "\(y) — Annual", "\(y) — Anual", "\(y) — Annuale"),
                         caption: t("整年的運勢", "Full year", "Todo el año", "Tutto l'anno"),
-                        row: yearRow, lang: lang, accent: Z.crimson, showElement: false) {
+                        row: yearRow, lang: lang, accent: Z.lime, showElement: false) {
                 detail = DetailItem(row: yearRow, triggers: .yearNatal(y, in: destiny), context: t("\(y) 流年", "\(y) Annual", "\(y) Anual", "\(y) Annuale"))
             }
             .popIn(0.12)
@@ -79,7 +79,7 @@ struct TodayView: View {
     }
 }
 
-/// Persona 5 怪盜檔案卡（STATUS / CONFIDANT 風格：曜墨星盤靈數塊＋銳利純白檔案欄）
+/// 檔案卡：曜墨靈數方艙＋銳利純白檔案欄（絕區零螢光黃綠，無五角星）
 struct HeroProfileCard: View {
     @EnvironmentObject var state: AppState
     let owner: Profile
@@ -98,29 +98,28 @@ struct HeroProfileCard: View {
             showType = true
         } label: {
             HStack(spacing: 0) {
-                // 左側：P5 曜墨怪盜星靈數徽章
+                // 左側：曜墨靈數徽章（斜切黃綠光帶底紋，無五角星）
                 ZStack {
                     Z.ink
-                    P5Star()
-                        .fill(Z.crimson.opacity(0.28))
-                        .frame(width: 112, height: 112)
-                        .rotationEffect(.degrees(-14))
-                        .offset(x: -10, y: 12)
+                    P5Slant(slant: 28)
+                        .fill(Z.lime.opacity(0.14))
+                        .frame(width: 78, height: 190)
+                        .offset(x: -18, y: 12)
 
                     VStack(spacing: 3) {
                         Text(t.lifeNumber)
                             .font(.system(size: 10.5, weight: .black))
-                            .foregroundColor(Z.paper)
+                            .foregroundColor(Z.ink)
                             .padding(.horizontal, 8)
                             .padding(.vertical, 2)
-                            .background(P5Slant(slant: 4).fill(Z.crimson))
+                            .background(P5Slant(slant: 4).fill(Z.lime))
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
 
                         ZStack {
                             Text(verbatim: "\(destiny.lifeNumber)")
                                 .font(Z.display(84))
-                                .foregroundColor(Z.crimson)
+                                .foregroundColor(Z.lime)
                                 .offset(x: 3.5, y: 3.5)
                             Text(verbatim: "\(destiny.lifeNumber)")
                                 .font(Z.display(84))
@@ -156,7 +155,7 @@ struct HeroProfileCard: View {
                             .lineLimit(1)
                             .minimumScaleFactor(0.65)
                         Spacer(minLength: 4)
-                        SkewTag(text: Enneagram.label(type, lang: lang), bg: Z.crimson, size: 10.5)
+                        SkewTag(text: Enneagram.label(type, lang: lang), bg: Z.lime, fg: Z.ink, size: 10.5)
                     }
 
                     Text(t.date(destiny.birth) + "  ·  " + t("\(age)歲", "age \(age)", "\(age) años", "\(age) anni"))
@@ -171,7 +170,7 @@ struct HeroProfileCard: View {
 
                     Text(Enneagram.name(type, lang: lang))
                         .font(.system(size: lang == .zh ? 19 : 16.5, weight: .black))
-                        .foregroundColor(Z.crimson)
+                        .foregroundColor(Z.limeText)
                         .skew(-0.08)
                         .lineLimit(1)
                         .minimumScaleFactor(0.65)
@@ -218,7 +217,7 @@ struct HeroProfileCard: View {
     }
 }
 
-/// Persona 5 經典日曆切換條
+/// 日曆切換條
 struct DateStrip: View {
     @EnvironmentObject var state: AppState
     @Binding var date: Date
@@ -234,7 +233,7 @@ struct DateStrip: View {
                 .environment(\.locale, state.lang.locale)
                 .environment(\.calendar, cal)
                 .colorScheme(.light)
-                .tint(Z.crimson)
+                .tint(Z.ink)
                 .fixedSize()
                 .padding(.horizontal, 6)
                 .padding(.vertical, 2)
@@ -273,16 +272,16 @@ struct DateStrip: View {
         Button(action: action) {
             Image(systemName: icon)
                 .font(.system(size: 13, weight: .black))
-                .foregroundColor(Z.paper)
+                .foregroundColor(Z.ink)
                 .frame(width: 36, height: 34)
-                .background(P5Slant(slant: 5).fill(Z.crimson))
+                .background(P5Slant(slant: 5).fill(Z.lime))
                 .overlay(P5Slant(slant: 5).stroke(Z.paper, lineWidth: 1.6))
         }
         .buttonStyle(PressStyle())
     }
 }
 
-/// Persona 5「晝／夜」日運卡（對應 P5 放學後 DAYTIME 與夜晚 EVENING：白晝純白 × 黑夜曜墨、無多餘豎線、無宮位五行）
+/// 晝白 × 夜墨雙聯日運卡（無右側多餘豎條、無宮位五行）
 struct DayNightCard: View {
     @EnvironmentObject var state: AppState
     let fortune: DayFortune
@@ -290,18 +289,14 @@ struct DayNightCard: View {
     let day: Int
     var onSelectPalace: (Int, String, Color) -> Void
 
-    private static let dayAccent = Color(hex: 0xDF0012)
-    private static let nightAccent = Color(hex: 0xFFD600)
-
     var body: some View {
         let t = state.t
         let dayLabel = t("白天日運", "Daytime", "Día", "Giorno")
         let nightLabel = t("晚上日運", "Night", "Noche", "Notte")
 
         VStack(alignment: .leading, spacing: 0) {
-            // 曜墨日運頂欄（無右側多餘豎線）
             HStack(spacing: 8) {
-                SkewTag(text: t("日運", "DAILY", "DIARIO", "GIORNO"), bg: Z.crimson, fg: Z.paper)
+                SkewTag(text: t("日運", "DAILY", "DIARIO", "GIORNO"), bg: Z.lime, fg: Z.ink)
                 Text(t("\(month)月\(day)日", "\(day) \(t.month(month))", "\(day) \(t.month(month))", "\(day) \(t.month(month))"))
                     .font(Z.condensed(16, .black))
                     .foregroundColor(Z.paper)
@@ -314,16 +309,14 @@ struct DayNightCard: View {
 
             Rectangle().fill(Z.paper).frame(height: 2)
 
-            // 晝白 × 夜墨 強烈雙聯對比
             HStack(spacing: 0) {
                 half(
                     icon: "sun.max.fill",
                     label: dayLabel,
                     palace: fortune.dayPalace,
-                    dark: false,
-                    accent: Self.dayAccent
+                    dark: false
                 ) {
-                    onSelectPalace(fortune.dayPalace, dayLabel, Self.dayAccent)
+                    onSelectPalace(fortune.dayPalace, dayLabel, Z.lime)
                 }
 
                 Rectangle().fill(Z.ink).frame(width: 2.5)
@@ -332,8 +325,7 @@ struct DayNightCard: View {
                     icon: "moon.stars.fill",
                     label: nightLabel,
                     palace: fortune.nightPalace,
-                    dark: true,
-                    accent: Self.nightAccent
+                    dark: true
                 ) {
                     onSelectPalace(fortune.nightPalace, nightLabel, Z.violet)
                 }
@@ -350,7 +342,7 @@ struct DayNightCard: View {
         .overlay(P5Quad.card.stroke(Z.ink, style: StrokeStyle(lineWidth: 2.6, lineJoin: .miter)))
     }
 
-    private func half(icon: String, label: String, palace: Int, dark: Bool, accent: Color, action: @escaping () -> Void) -> some View {
+    private func half(icon: String, label: String, palace: Int, dark: Bool, action: @escaping () -> Void) -> some View {
         let lang = state.lang
         let titleColor = dark ? Z.paper : Z.text
         let subColor = dark ? Z.paper.opacity(0.72) : Z.dim
@@ -362,9 +354,10 @@ struct DayNightCard: View {
                 HStack(spacing: 7) {
                     Image(systemName: icon)
                         .font(.system(size: 11.5, weight: .black))
-                        .foregroundColor(dark ? Z.ink : Z.paper)
+                        .foregroundColor(Z.ink)
                         .frame(width: 24, height: 24)
-                        .background(P5Slant(slant: 4).fill(dark ? Z.yellowFill : Z.crimson))
+                        .background(P5Slant(slant: 4).fill(dark ? Z.yellowFill : Z.lime))
+                        .overlay(P5Slant(slant: 4).stroke(dark ? .clear : Z.ink, lineWidth: dark ? 0 : 1.3))
                     Text(label)
                         .font(.system(size: 13, weight: .black))
                         .foregroundColor(titleColor)
@@ -377,11 +370,11 @@ struct DayNightCard: View {
                     ZStack {
                         Text(verbatim: "\(palace)")
                             .font(Z.display(58))
-                            .foregroundColor(dark ? Z.crimson : Z.ink.opacity(0.14))
+                            .foregroundColor(Z.lime)
                             .offset(x: 3, y: 3)
                         Text(verbatim: "\(palace)")
                             .font(Z.display(58))
-                            .foregroundColor(dark ? Z.paper : Z.crimson)
+                            .foregroundColor(dark ? Z.paper : Z.ink)
                             .contentTransition(.numericText())
                     }
                     Text(state.t("宮", "PAL.", "PAL.", "PAL."))
@@ -437,7 +430,7 @@ struct ChartScreen: View {
                          subtitle: t("靈數命宮 · 九型人格 · 十二宮全盤", "Life Number · Enneagram · Twelve Palaces", "Número de Vida · Eneagrama · Doce Palacios", "Numero di Vita · Enneagramma · Dodici Palazzi"))
 
             HStack(spacing: 0) {
-                stat(t.lifeNumber, "\(destiny.lifeNumber)", Z.crimson)
+                stat(t.lifeNumber, "\(destiny.lifeNumber)", Z.limeText)
                 divider
                 stat(t.lifePalace, Palace.shortName(destiny.lifeNumber, lang: lang), Z.text)
                 divider
@@ -460,7 +453,7 @@ struct ChartScreen: View {
                 .fixedSize()
             }
 
-            PalaceList(rows: destiny.natalChart, lang: lang, accent: Z.crimson) { _, r in
+            PalaceList(rows: destiny.natalChart, lang: lang, accent: Z.lime) { _, r in
                 detail = DetailItem(row: r, triggers: .natal(r, in: destiny), context: t("本命", "Natal", "Natal", "Natale"))
             }
         }
@@ -502,7 +495,7 @@ struct ChartScreen: View {
             if state.lang != .zh {
                 Text(state.t.verdict(v))
                     .font(.system(size: 10.5, weight: .black))
-                    .foregroundColor(Z.paper)
+                    .foregroundColor(Z.ink)
             }
         }
     }
