@@ -57,30 +57,33 @@ struct ElementTag: View {
     }
 }
 
-/// 斜切宮位標記：上為宮位數字，下為五行。
+/// 斜切宮位標記：支援純宮位數字模式（今日運勢無五行）與完整模式，外框統一乾淨無雜色例外。
 struct PalaceMark: View {
     let palace: Int
     let lang: Lang
     var size: CGFloat = 46
     var highlight = false
+    var showElement = true
 
     var body: some View {
         let e = Element.of(palace: palace)
+        let shape = CutCornerShape(tl: 0, tr: size * 0.22, br: 0, bl: size * 0.22)
         VStack(spacing: 0) {
             Text(verbatim: "\(palace)")
-                .font(Z.display(size * 0.54))
+                .font(Z.display(showElement ? size * 0.54 : size * 0.62))
                 .foregroundColor(Z.text)
-            Text(e.name(lang))
-                .font(.system(size: lang == .zh ? size * 0.20 : size * 0.145, weight: .heavy))
-                .foregroundColor(e.color)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
+            if showElement {
+                Text(e.name(lang))
+                    .font(.system(size: lang == .zh ? size * 0.195 : size * 0.14, weight: .heavy))
+                    .foregroundColor(Z.dim)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+            }
         }
         .frame(width: size, height: size)
-        .background(CutCornerShape(tl: 0, tr: size * 0.22, br: 0, bl: size * 0.22).fill(Z.panel2))
+        .background(shape.fill(Z.panel2))
         .overlay(
-            CutCornerShape(tl: 0, tr: size * 0.22, br: 0, bl: size * 0.22)
-                .stroke(highlight ? Z.ink : e.color.opacity(0.65), lineWidth: highlight ? 2.2 : 1.4)
+            shape.stroke(highlight ? Z.ink : Z.ink.opacity(0.14), lineWidth: highlight ? 2.0 : 1.1)
         )
     }
 }
@@ -123,20 +126,21 @@ struct RowLine: View {
     var body: some View {
         let p = palace ?? row.palace
         let lightAccent = (accent == Z.lime || accent == Z.yellow || accent == Z.yellowFill || accent == Z.greenFill)
-        HStack(spacing: 10) {
+        let shape = CutCornerShape(tl: 0, tr: 12, br: 0, bl: 12)
+        HStack(spacing: 11) {
             PalaceMark(palace: p, lang: lang, size: 44, highlight: highlight)
-            VStack(alignment: .leading, spacing: 2.5) {
+            VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
                     if let label = label, !label.isEmpty {
                         Text(verbatim: label)
                             .font(.system(size: 11, weight: .black))
                             .foregroundColor(highlight ? (lightAccent ? Z.ink : Z.paper) : Z.paper)
-                            .padding(.horizontal, 6.5)
+                            .padding(.horizontal, 7)
                             .padding(.vertical, 1.5)
-                            .background(Parallelogram(slant: 4).fill(highlight ? accent : Z.ink.opacity(0.82)))
+                            .background(Parallelogram(slant: 4).fill(highlight ? accent : Z.ink.opacity(0.86)))
                     }
                     Text(Palace.shortName(p, lang: lang))
-                        .font(.system(size: 14, weight: .heavy))
+                        .font(.system(size: 14.5, weight: .heavy))
                         .foregroundColor(Z.text)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
@@ -147,18 +151,18 @@ struct RowLine: View {
                     .lineLimit(2)
             }
             Spacer(minLength: 4)
-            VerdictBadge(reading: row.reading, lang: lang, scale: 0.82)
+            VerdictBadge(reading: row.reading, lang: lang, scale: 0.84)
         }
         .padding(.horizontal, 12)
-        .padding(.vertical, 10)
+        .padding(.vertical, 10.5)
         .background(
-            CutCornerShape(tl: 0, tr: 12, br: 0, bl: 12)
+            shape
                 .fill(highlight ? accent.opacity(0.11) : Z.panel)
-                .shadow(color: Color.black.opacity(0.03), radius: 5, y: 2)
+                .shadow(color: Color.black.opacity(0.032), radius: 6, y: 2)
         )
         .overlay(
-            CutCornerShape(tl: 0, tr: 12, br: 0, bl: 12)
-                .stroke(highlight ? (lightAccent ? Z.ink.opacity(0.55) : accent) : Z.line.opacity(0.75), lineWidth: highlight ? 1.6 : 1)
+            shape
+                .stroke(highlight ? (lightAccent ? Z.ink.opacity(0.50) : accent) : Z.ink.opacity(0.09), lineWidth: highlight ? 1.6 : 1)
         )
         .contentShape(Rectangle())
     }
@@ -173,6 +177,7 @@ struct SummaryCard: View {
     let lang: Lang
     var accent: Color = Z.lime
     var palaceHint: String? = nil
+    var showElement: Bool = true
     let onTap: () -> Void
     var onPalaceTap: (() -> Void)? = nil
 
@@ -185,7 +190,7 @@ struct SummaryCard: View {
                     SkewTag(text: tag, bg: accent)
                 }
                 Text(verbatim: title)
-                    .font(Z.heavy(15))
+                    .font(Z.heavy(15.5))
                     .foregroundColor(Z.text)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -196,12 +201,15 @@ struct SummaryCard: View {
                         .foregroundColor(Z.dim)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 2.5)
+                        .background(Parallelogram(slant: 3).fill(Z.panel2))
                 }
             }
 
             HStack(spacing: 12) {
                 VStack(spacing: 4) {
-                    PalaceMark(palace: row.palace, lang: lang, size: 52)
+                    PalaceMark(palace: row.palace, lang: lang, size: 52, showElement: showElement)
                     if let hint = palaceHint {
                         HStack(spacing: 2) {
                             Text(hint)
@@ -210,7 +218,7 @@ struct SummaryCard: View {
                                 .font(.system(size: 7, weight: .black))
                         }
                         .foregroundColor(Z.paper)
-                        .padding(.horizontal, 6)
+                        .padding(.horizontal, 6.5)
                         .padding(.vertical, 2)
                         .background(Parallelogram(slant: 3).fill(Z.ink))
                         .fixedSize()
@@ -222,14 +230,14 @@ struct SummaryCard: View {
                     if let tap = onPalaceTap { tap() } else { onTap() }
                 }
 
-                VStack(alignment: .leading, spacing: 3) {
+                VStack(alignment: .leading, spacing: 3.5) {
                     Text(t.palaceNamed(row.palace))
                         .font(Z.heavy(17))
                         .foregroundColor(Z.text)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                     Text(Palace.brief(row.palace, lang: lang))
-                        .font(.system(size: 11.5, weight: .medium))
+                        .font(.system(size: 12, weight: .medium))
                         .foregroundColor(Z.dim)
                         .lineLimit(1)
                 }
@@ -248,9 +256,9 @@ struct SummaryCard: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.horizontal, 12)
-            .padding(.vertical, 9)
+            .padding(.vertical, 9.5)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(CutCornerShape(tl: 0, tr: 8, br: 0, bl: 8).fill(vc.opacity(0.075)))
+            .background(CutCornerShape(tl: 0, tr: 8, br: 0, bl: 8).fill(vc.opacity(0.068)))
             .overlay(alignment: .leading) { Rectangle().fill(vc).frame(width: 3.5) }
         }
         .zPanel(vc)
@@ -351,8 +359,15 @@ struct ZSegment: View {
                         .foregroundColor(on ? (darkText ? Z.ink : Z.paper) : Z.dim)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 10.5)
-                        .background(Parallelogram(slant: 8).fill(on ? accent : Z.panel))
-                        .overlay(Parallelogram(slant: 8).stroke(on ? Color.clear : Z.line.opacity(0.8), lineWidth: 1))
+                        .background(
+                            Parallelogram(slant: 8)
+                                .fill(on ? accent : Z.panel)
+                                .shadow(color: Color.black.opacity(on ? 0.05 : 0.02), radius: 5, y: 2)
+                        )
+                        .overlay(
+                            Parallelogram(slant: 8)
+                                .stroke(on ? (darkText ? Z.ink.opacity(0.15) : Color.clear) : Z.ink.opacity(0.10), lineWidth: 1)
+                        )
                 }
                 .buttonStyle(.plain)
             }

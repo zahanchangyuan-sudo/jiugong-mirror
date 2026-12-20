@@ -18,12 +18,12 @@ struct FortuneView: View {
         ScreenScaffold {
             ScreenHeader(title: t("運程推演", "Fortune", "Destino", "Sorte"),
                          subtitle: t("一生大運 · 十二年流年 · 逐月月運", "Pillars · Annual · Monthly", "Pilares · Anual · Mensual", "Pilastri · Annuale · Mensile"),
-                         accent: Z.yellow)
+                         accent: Z.orange)
 
             ZSegment(titles: [t("大運", "Pillars", "Pilares", "Pilastri"),
                               t("流年", "Annual", "Anual", "Annuale"),
                               t("月運", "Monthly", "Mensual", "Mensile")],
-                     selection: $seg, accent: Z.yellowFill)
+                     selection: $seg, accent: Z.lime)
 
             Group {
                 switch seg {

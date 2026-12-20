@@ -13,36 +13,36 @@ extension Color {
 
 /// 晨紙 × 墨印 × 信號色塊：明亮護眼的淺色幾何視覺系統。
 enum Z {
-    /// 溫潤暖白紙底
-    static let bg = Color(hex: 0xF1EFE7)
+    /// 清透畫廊暖白底（去除暗黃感，襯托純白卡片）
+    static let bg = Color(hex: 0xF4F3EE)
     /// 純白主卡片
     static let panel = Color(hex: 0xFFFFFF)
     /// 卡片內次要凹槽／輸入底
-    static let panel2 = Color(hex: 0xF6F5EE)
+    static let panel2 = Color(hex: 0xF7F6F1)
     /// 結構細邊線
-    static let line = Color(hex: 0xDEDCD2)
-    /// 深碳墨主文字
-    static let text = Color(hex: 0x16171D)
+    static let line = Color(hex: 0xE2E0D7)
+    /// 深曜墨主文字
+    static let text = Color(hex: 0x14161D)
     /// 亮色塊上的深墨字
-    static let ink = Color(hex: 0x16171D)
+    static let ink = Color(hex: 0x14161D)
     /// 深色塊上的白字
     static let paper = Color(hex: 0xFFFFFF)
     /// 次要灰字
-    static let dim = Color(hex: 0x6D6F7B)
+    static let dim = Color(hex: 0x686C7A)
 
-    /// 螢光黃綠：僅用作實心色塊（選中分頁、主按鈕、日運頂欄），絕不當白底文字色
-    static let lime = Color(hex: 0xD4FF2A)
-    static let yellow = Color(hex: 0xE89D00)
-    static let yellowFill = Color(hex: 0xF7B519)
-    static let orange = Color(hex: 0xF25818)
-    static let pink = Color(hex: 0xE62262)
-    static let red = Color(hex: 0xD92B38)
-    static let cyan = Color(hex: 0x009BB8)
-    static let blue = Color(hex: 0x2962F6)
-    static let violet = Color(hex: 0x7A42F4)
-    static let mint = Color(hex: 0x0FA674)
-    static let green = Color(hex: 0x179B48)
-    static let greenFill = Color(hex: 0x24C35E)
+    /// 螢光電綠：僅用作實心色塊（選中分頁、主按鈕、日運頂欄），絕不當白底文字色
+    static let lime = Color(hex: 0xD6FF33)
+    static let yellow = Color(hex: 0xD98A00)
+    static let yellowFill = Color(hex: 0xFFC024)
+    static let orange = Color(hex: 0xF0561D)
+    static let pink = Color(hex: 0xE82464)
+    static let red = Color(hex: 0xD92938)
+    static let cyan = Color(hex: 0x0095B6)
+    static let blue = Color(hex: 0x2B5BF5)
+    static let violet = Color(hex: 0x5B47E0)
+    static let mint = Color(hex: 0x0D9B6E)
+    static let green = Color(hex: 0x12964A)
+    static let greenFill = Color(hex: 0x15A854)
 
     static func typeColor(_ n: Int) -> Color {
         switch Num.r9(n) {
@@ -97,8 +97,8 @@ extension Verdict {
 
     var badgeText: Color {
         switch self {
-        case .good, .neutral: return Z.ink
-        case .bad: return Z.paper
+        case .good, .bad: return Z.paper
+        case .neutral: return Z.ink
         }
     }
 
@@ -108,11 +108,11 @@ extension Verdict {
 extension Element {
     var color: Color {
         switch self {
-        case .metal: return Color(hex: 0x7E808F)
+        case .metal: return Color(hex: 0x767988)
         case .wood: return Z.mint
         case .water: return Z.blue
         case .fire: return Z.orange
-        case .earth: return Color(hex: 0xB88224)
+        case .earth: return Color(hex: 0xB07D22)
         }
     }
 }
@@ -266,12 +266,20 @@ struct ZPanel: ViewModifier {
             .background(
                 CutCornerShape.zzz(cut)
                     .fill(Z.panel)
-                    .shadow(color: Color.black.opacity(0.055), radius: 12, x: 0, y: 4)
+                    .shadow(color: Color.black.opacity(0.048), radius: 14, x: 0, y: 5)
             )
-            .overlay(CutCornerShape.zzz(cut).stroke(Z.line.opacity(0.85), lineWidth: 1))
-            .overlay(alignment: .topLeading) {
-                Rectangle().fill(accent).frame(width: 36, height: 3.5)
+            .overlay {
+                ZStack(alignment: .topLeading) {
+                    Color.clear
+                    Parallelogram(slant: 3)
+                        .fill(accent)
+                        .frame(width: 44, height: 3.5)
+                        .offset(x: -3)
+                }
+                .clipShape(CutCornerShape.zzz(cut))
+                .allowsHitTesting(false)
             }
+            .overlay(CutCornerShape.zzz(cut).stroke(Z.ink.opacity(0.095), lineWidth: 1).allowsHitTesting(false))
     }
 }
 

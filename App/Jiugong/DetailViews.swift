@@ -248,10 +248,9 @@ struct PalaceInfoSheet: View {
                                 .font(Z.heavy(lang == .zh ? 30 : 24))
                                 .foregroundColor(Z.text)
                                 .skew()
-                            HStack(spacing: 6) {
-                                ElementTag(element: Element.of(palace: p), lang: lang)
-                                Text(t.palace(p)).font(Z.mono(11.5)).foregroundColor(Z.dim)
-                            }
+                            Text(t.palace(p))
+                                .font(Z.mono(12, .bold))
+                                .foregroundColor(Z.dim)
                         }
                     }
 

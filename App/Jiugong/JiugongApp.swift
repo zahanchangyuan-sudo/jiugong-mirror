@@ -110,11 +110,12 @@ struct ZTabBar: View {
         .background {
             barShape
                 .fill(.ultraThinMaterial)
-                .overlay(barShape.fill(Z.paper.opacity(0.76)))
-                .shadow(color: Color.black.opacity(0.12), radius: 14, x: 0, y: 5)
+                .overlay(barShape.fill(Z.paper.opacity(0.86)))
+                .shadow(color: Color.black.opacity(0.09), radius: 16, x: 0, y: 6)
+                .shadow(color: Color.black.opacity(0.04), radius: 3, x: 0, y: 1)
         }
         .overlay {
-            barShape.stroke(Z.ink.opacity(0.14), lineWidth: 1.1)
+            barShape.stroke(Z.ink.opacity(0.13), lineWidth: 1.1)
         }
         .padding(.horizontal, 16)
         .padding(.bottom, 8)
@@ -125,17 +126,17 @@ struct ZTabBar: View {
         return Button {
             guard tab != selection else { return }
             Haptics.tap()
-            withAnimation(.spring(response: 0.30, dampingFraction: 0.82)) { selection = tab }
+            withAnimation(.spring(response: 0.28, dampingFraction: 0.82)) { selection = tab }
         } label: {
             VStack(spacing: 3) {
-                Image(systemName: tab.icon)
-                    .font(.system(size: 15, weight: .bold))
-                    .frame(width: 22, height: 18, alignment: .center)
+                ZTabGlyph(index: tab.rawValue, color: on ? Z.ink : Z.dim)
+                    .frame(width: 20, height: 18, alignment: .center)
                 Text(tab.title(state.t))
                     .font(.system(size: 10.5, weight: .black))
+                    .tracking(0.2)
                     .lineLimit(1)
                     .minimumScaleFactor(0.65)
-                    .frame(height: 14, alignment: .center)
+                    .frame(height: 13.5, alignment: .center)
             }
             .padding(.horizontal, 4)
             .foregroundColor(on ? Z.ink : Z.dim)
@@ -144,10 +145,11 @@ struct ZTabBar: View {
             .contentShape(Rectangle())
             .background {
                 if on {
-                    Parallelogram(slant: 6)
+                    Parallelogram(slant: 7)
                         .fill(Z.lime)
+                        .overlay(Parallelogram(slant: 7).stroke(Z.ink.opacity(0.15), lineWidth: 1))
                         .matchedGeometryEffect(id: "tab", in: ns)
-                        .shadow(color: Z.lime.opacity(0.42), radius: 5, x: 0, y: 2)
+                        .shadow(color: Color.black.opacity(0.07), radius: 4, x: 0, y: 2)
                 }
             }
         }

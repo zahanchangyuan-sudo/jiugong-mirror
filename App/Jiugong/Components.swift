@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import JiugongCore
 
@@ -59,9 +60,14 @@ struct ScreenHeader: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
+            HStack(alignment: .center, spacing: 10) {
+                Parallelogram(slant: 3.5)
+                    .fill(accent)
+                    .frame(width: 7, height: 24)
+                    .overlay(Parallelogram(slant: 3.5).stroke(Z.ink.opacity(accent == Z.lime ? 0.18 : 0), lineWidth: 0.8))
                 Text(title)
-                    .font(.system(size: 32, weight: .black))
+                    .font(.system(size: 31, weight: .black))
+                    .tracking(-0.3)
                     .foregroundColor(Z.text)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -69,13 +75,14 @@ struct ScreenHeader: View {
             }
             if !subtitle.isEmpty {
                 HStack(spacing: 8) {
-                    Parallelogram(slant: 4).fill(accent).frame(width: 22, height: 6)
+                    Rectangle().fill(Z.ink.opacity(0.18)).frame(width: 16, height: 2)
                     Text(subtitle)
-                        .font(.system(size: 13, weight: .bold))
+                        .font(.system(size: 12.5, weight: .bold))
                         .foregroundColor(Z.dim)
                         .lineLimit(1)
                         .minimumScaleFactor(0.75)
                 }
+                .padding(.leading, 1)
             }
         }
         .padding(.top, 6)
@@ -288,53 +295,179 @@ struct ScreenScaffold<Content: View>: View {
     }
 }
 
-// MARK: - 九型十二宮幾何徽記（外十二格轉盤 × 內九宮矩陣）
+// MARK: - 底欄專屬幾何向量圖標（統一線重、去除運程左右雜點）
+
+struct ZTabGlyph: View {
+    let index: Int
+    let color: Color
+
+    var body: some View {
+        Canvas { ctx, sz in
+            let w = sz.width
+            let h = sz.height
+            let cx = w * 0.5
+            let cy = h * 0.5
+
+            switch index {
+            case 0:
+                // 今日：精工太陽星盤（實心圓核＋8道對稱短芒）
+                let rCore: CGFloat = 3.5
+                ctx.fill(Path(ellipseIn: CGRect(x: cx - rCore, y: cy - rCore, width: rCore * 2, height: rCore * 2)),
+                         with: .color(color))
+                for k in 0..<8 {
+                    let a = Double(k) * (.pi / 4)
+                    let r0: CGFloat = 5.6
+                    let r1: CGFloat = 8.1
+                    var ray = Path()
+                    ray.move(to: CGPoint(x: cx + CGFloat(cos(a)) * r0, y: cy + CGFloat(sin(a)) * r0))
+                    ray.addLine(to: CGPoint(x: cx + CGFloat(cos(a)) * r1, y: cy + CGFloat(sin(a)) * r1))
+                    ctx.stroke(ray, with: .color(color), style: StrokeStyle(lineWidth: 1.85, lineCap: .round))
+                }
+
+            case 1:
+                // 命盤：三層立體菱形疊盤
+                var top = Path()
+                top.move(to: CGPoint(x: cx, y: 2.0))
+                top.addLine(to: CGPoint(x: w - 2.0, y: 6.4))
+                top.addLine(to: CGPoint(x: cx, y: 10.8))
+                top.addLine(to: CGPoint(x: 2.0, y: 6.4))
+                top.closeSubpath()
+                ctx.fill(top, with: .color(color))
+
+                for dy in [CGFloat(3.1), CGFloat(6.1)] {
+                    var layer = Path()
+                    layer.move(to: CGPoint(x: 2.4, y: 6.4 + dy))
+                    layer.addLine(to: CGPoint(x: cx, y: 10.7 + dy))
+                    layer.addLine(to: CGPoint(x: w - 2.4, y: 6.4 + dy))
+                    ctx.stroke(layer, with: .color(color),
+                               style: StrokeStyle(lineWidth: 1.85, lineCap: .round, lineJoin: .round))
+                }
+
+            case 2:
+                // 運程：時間區間標尺（保留雙豎線與中央區間塊，完全移除左右兩點）
+                let barStyle = StrokeStyle(lineWidth: 2.05, lineCap: .round)
+                var leftBar = Path()
+                leftBar.move(to: CGPoint(x: 3.1, y: 2.5))
+                leftBar.addLine(to: CGPoint(x: 3.1, y: h - 2.5))
+                ctx.stroke(leftBar, with: .color(color), style: barStyle)
+
+                var rightBar = Path()
+                rightBar.move(to: CGPoint(x: w - 3.1, y: 2.5))
+                rightBar.addLine(to: CGPoint(x: w - 3.1, y: h - 2.5))
+                ctx.stroke(rightBar, with: .color(color), style: barStyle)
+
+                let blockRect = CGRect(x: 5.8, y: cy - 2.7, width: w - 11.6, height: 5.4)
+                ctx.fill(Path(roundedRect: blockRect, cornerRadius: 1.8), with: .color(color))
+
+            case 3:
+                // 合盤：雙人幾何剪影
+                let r1: CGFloat = 2.85
+                let c1 = CGPoint(x: cx - 2.3, y: 5.5)
+                ctx.fill(Path(ellipseIn: CGRect(x: c1.x - r1, y: c1.y - r1, width: r1 * 2, height: r1 * 2)),
+                         with: .color(color))
+                var b1 = Path()
+                b1.move(to: CGPoint(x: 1.6, y: 15.6))
+                b1.addQuadCurve(to: CGPoint(x: 11.8, y: 15.6), control: CGPoint(x: c1.x, y: 9.0))
+                b1.closeSubpath()
+                ctx.fill(b1, with: .color(color))
+
+                let r2: CGFloat = 2.35
+                let c2 = CGPoint(x: cx + 3.7, y: 6.2)
+                ctx.fill(Path(ellipseIn: CGRect(x: c2.x - r2, y: c2.y - r2, width: r2 * 2, height: r2 * 2)),
+                         with: .color(color.opacity(0.82)))
+                var b2 = Path()
+                b2.move(to: CGPoint(x: 10.2, y: 15.6))
+                b2.addQuadCurve(to: CGPoint(x: 16.8, y: 15.6), control: CGPoint(x: c2.x + 0.3, y: 10.0))
+                b2.closeSubpath()
+                ctx.fill(b2, with: .color(color.opacity(0.82)))
+
+            default:
+                // 設定：三軌戰術推桿
+                let ys: [CGFloat] = [4.0, 9.0, 14.0]
+                let knobs: [CGFloat] = [6.2, 12.2, 7.6]
+                for i in 0..<3 {
+                    let y = ys[i]
+                    let kx = knobs[i]
+                    var line1 = Path()
+                    line1.move(to: CGPoint(x: 2.2, y: y))
+                    line1.addLine(to: CGPoint(x: kx - 2.3, y: y))
+                    ctx.stroke(line1, with: .color(color), style: StrokeStyle(lineWidth: 1.8, lineCap: .round))
+
+                    var line2 = Path()
+                    line2.move(to: CGPoint(x: kx + 2.3, y: y))
+                    line2.addLine(to: CGPoint(x: w - 2.2, y: y))
+                    ctx.stroke(line2, with: .color(color), style: StrokeStyle(lineWidth: 1.8, lineCap: .round))
+
+                    let kr = CGRect(x: kx - 1.65, y: y - 2.05, width: 3.3, height: 4.1)
+                    ctx.fill(Path(roundedRect: kr, cornerRadius: 1.0), with: .color(color))
+                }
+            }
+        }
+        .frame(width: 18, height: 18)
+    }
+}
+
+// MARK: - 空洞星芒白晝盤徽記（與 App 圖標 13 號一致）
 
 struct DialCrest: View {
     var size: CGFloat = 104
 
+    private func star4(center c: CGPoint, outer: CGFloat, inner: CGFloat) -> Path {
+        var p = Path()
+        for i in 0..<8 {
+            let a = -Double.pi / 2 + Double(i) * (.pi / 4)
+            let r = (i % 2 == 0) ? outer : inner
+            let pt = CGPoint(x: c.x + CGFloat(cos(a)) * r, y: c.y + CGFloat(sin(a)) * r)
+            if i == 0 { p.move(to: pt) } else { p.addLine(to: pt) }
+        }
+        p.closeSubpath()
+        return p
+    }
+
     var body: some View {
         Canvas { ctx, sz in
-            let c = CGPoint(x: sz.width / 2, y: sz.height / 2)
-            let r = min(sz.width, sz.height) / 2 - 3
+            let c = CGPoint(x: sz.width / 2 - 1.5, y: sz.height / 2 - 1.5)
+            let r = min(sz.width, sz.height) / 2 - 5
 
-            // 外盤底
+            // 電綠錯位底影
+            let shRect = CGRect(x: c.x - r + 4, y: c.y - r + 4, width: r * 2, height: r * 2)
+            ctx.fill(Path(ellipseIn: shRect), with: .color(Z.lime))
+
+            // 純白錶盤與曜墨外圈
             let outerRect = CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2)
-            ctx.fill(Path(ellipseIn: outerRect), with: .color(Z.ink))
+            ctx.fill(Path(ellipseIn: outerRect), with: .color(Z.panel))
+            ctx.stroke(Path(ellipseIn: outerRect), with: .color(Z.ink), lineWidth: r * 0.068)
 
-            // 十二宮扇形格（右上螢光綠代表好、左下玫紅代表警醒、其餘暖白）
-            let rIn = r * 0.62
-            let rOut = r * 0.89
-            let gap = 0.038
+            // 內精密細環
+            let ringR = r * 0.80
+            ctx.stroke(Path(ellipseIn: CGRect(x: c.x - ringR, y: c.y - ringR, width: ringR * 2, height: ringR * 2)),
+                       with: .color(Z.line), lineWidth: 1.0)
+
+            // 十二宮方位刻度
             for k in 0..<12 {
-                let a0 = -Double.pi / 2 + Double(k) * (Double.pi / 6) + gap
-                let a1 = -Double.pi / 2 + Double(k + 1) * (Double.pi / 6) - gap
-                var seg = Path()
-                seg.addArc(center: c, radius: rOut, startAngle: .radians(a0), endAngle: .radians(a1), clockwise: false)
-                seg.addArc(center: c, radius: rIn, startAngle: .radians(a1), endAngle: .radians(a0), clockwise: true)
-                seg.closeSubpath()
-                let fill: Color = (k == 1) ? Z.lime : (k == 7 ? Z.pink : Z.bg)
-                ctx.fill(seg, with: .color(fill))
+                let a = -Double.pi / 2 + Double(k) * (.pi / 6)
+                let cardinal = (k % 3 == 0)
+                let r0 = r * (cardinal ? 0.75 : 0.81)
+                let r1 = r * 0.90
+                var tick = Path()
+                tick.move(to: CGPoint(x: c.x + CGFloat(cos(a)) * r0, y: c.y + CGFloat(sin(a)) * r0))
+                tick.addLine(to: CGPoint(x: c.x + CGFloat(cos(a)) * r1, y: c.y + CGFloat(sin(a)) * r1))
+                ctx.stroke(tick, with: .color(Z.ink),
+                           style: StrokeStyle(lineWidth: cardinal ? r * 0.056 : r * 0.034, lineCap: .round))
             }
 
-            // 內圈與九宮點陣
-            let coreR = r * 0.50
-            ctx.stroke(Path(ellipseIn: CGRect(x: c.x - coreR, y: c.y - coreR, width: coreR * 2, height: coreR * 2)),
-                       with: .color(Z.bg.opacity(0.22)), lineWidth: 1.2)
-
-            let step = r * 0.19
-            for row in -1...1 {
-                for col in -1...1 {
-                    let isCenter = (row == 0 && col == 0)
-                    let d: CGFloat = isCenter ? r * 0.13 : r * 0.085
-                    let px = c.x + CGFloat(col) * step
-                    let py = c.y + CGFloat(row) * step
-                    ctx.fill(Path(ellipseIn: CGRect(x: px - d / 2, y: py - d / 2, width: d, height: d)),
-                             with: .color(isCenter ? Z.lime : Z.paper.opacity(0.88)))
-                }
-            }
+            // 空洞四角星芒（玫紅故障錯位＋曜墨外星＋電綠內星＋軸心點）
+            let sOut = r * 0.63
+            let sIn = r * 0.19
+            ctx.fill(star4(center: CGPoint(x: c.x + r * 0.055, y: c.y + r * 0.055), outer: sOut, inner: sIn),
+                     with: .color(Z.pink))
+            ctx.fill(star4(center: c, outer: sOut, inner: sIn), with: .color(Z.ink))
+            ctx.fill(star4(center: c, outer: r * 0.35, inner: r * 0.108), with: .color(Z.lime))
+            let pr = r * 0.045
+            ctx.fill(Path(ellipseIn: CGRect(x: c.x - pr, y: c.y - pr, width: pr * 2, height: pr * 2)),
+                     with: .color(Z.ink))
         }
         .frame(width: size, height: size)
-        .shadow(color: Color.black.opacity(0.12), radius: 10, y: 4)
+        .shadow(color: Color.black.opacity(0.08), radius: 10, y: 4)
     }
 }
