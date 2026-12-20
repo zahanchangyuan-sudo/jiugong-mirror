@@ -1,7 +1,7 @@
 import SwiftUI
 import JiugongCore
 
-/// 單宮詳情容器（支援引動層層深入）。
+/// 單宮詳情容器（支援引動層層點擊深入）。
 struct DetailSheet: View {
     let item: DetailItem
 
@@ -13,7 +13,7 @@ struct DetailSheet: View {
     }
 }
 
-/// 單列完整判讀：絕區零雙層大數字、因 → 果 斜紋流向圖、引動本命與三宮詞庫。
+/// 單列完整判讀：只呈現宮位、好／正／壞、因 → 果、引動與各宮關鍵詞，絕不顯示三柱與算式。
 struct RowDetailView: View {
     @EnvironmentObject var state: AppState
     @Environment(\.dismiss) private var dismiss
@@ -34,22 +34,23 @@ struct RowDetailView: View {
             ZBackground(accent: vc)
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 16) {
-                    HStack(alignment: .center, spacing: 8) {
+                    HStack(alignment: .top, spacing: 8) {
                         if !context.isEmpty {
-                            SkewTag(text: context, bg: Z.ink, fg: Z.lime, size: 12)
+                            SkewTag(text: context, bg: Z.ink, size: 12)
                         }
                         Spacer()
                         CloseButton(icon: isRoot ? "xmark" : "chevron.left") { dismiss() }
                     }
 
+                    // 頂部：同色系雙層大宮位數字、宮名、五行
                     HStack(alignment: .center, spacing: 12) {
                         ZStack {
                             Text(String(format: "%02d", palace))
-                                .font(Z.display(104))
-                                .foregroundColor(Z.ink.opacity(0.14))
+                                .font(Z.display(106))
+                                .foregroundColor(vc.opacity(0.18))
                                 .offset(x: 5, y: 5)
                             Text(String(format: "%02d", palace))
-                                .font(Z.display(104))
+                                .font(Z.display(106))
                                 .foregroundColor(vc)
                         }
                         VStack(alignment: .leading, spacing: 6) {
@@ -64,12 +65,11 @@ struct RowDetailView: View {
                                 Text(t.palace(palace)).font(Z.mono(11.5)).foregroundColor(Z.dim)
                             }
                         }
-                        Spacer(minLength: 4)
                     }
                     .popIn()
 
                     HStack {
-                        VerdictBadge(reading: r, lang: lang, scale: 1.40)
+                        VerdictBadge(reading: r, lang: lang, scale: 1.45)
                         Spacer()
                         if lang != .zh {
                             Text(t.verdict(r.verdict).uppercased())
@@ -102,7 +102,7 @@ struct RowDetailView: View {
                                 palace, Z.ink)
                         .popIn(0.14)
                 }
-                .padding(18)
+                .padding(16)
                 .padding(.bottom, 30)
             }
         }
@@ -118,7 +118,7 @@ struct RowDetailView: View {
     }
 }
 
-/// 因 → 果 絕區零斜紋流向卡（phase: 3 保證左右對稱無殘線）。
+/// 因 → 果 視覺流向卡（phase: 3 保證左右各 5pt 對稱、4 條完整斜紋無右緣殘線）。
 struct CauseEffectFlow: View {
     @EnvironmentObject var state: AppState
     let row: PalaceRow
@@ -149,7 +149,7 @@ struct CauseEffectFlow: View {
             Text(t("發生在 \(t.palaceNamed(palace))", "Playing out in \(t.palaceNamed(palace))",
                    "Ocurre en \(t.palaceNamed(palace))", "Si svolge in \(t.palaceNamed(palace))"))
                 .font(.system(size: 12.5, weight: .heavy))
-                .foregroundColor(Z.ink)
+                .foregroundColor(Z.text.opacity(0.8))
                 .padding(.horizontal, 12)
                 .padding(.vertical, 5)
                 .background(Parallelogram(slant: 4).fill(Z.panel2))
@@ -178,7 +178,7 @@ struct CauseEffectFlow: View {
     }
 }
 
-/// 引動本命卡片。
+/// 引動本命卡片（可點擊繼續深入查看該宮）。
 struct TriggerCard: View {
     @EnvironmentObject var state: AppState
     let triggers: TriggerList
@@ -190,9 +190,9 @@ struct TriggerCard: View {
             HStack(spacing: 8) {
                 Image(systemName: "bolt.fill")
                     .font(.system(size: 13, weight: .black))
-                    .foregroundColor(Z.ink)
+                    .foregroundColor(Z.paper)
                     .frame(width: 26, height: 26)
-                    .background(Parallelogram(slant: 4).fill(Z.lime))
+                    .background(Parallelogram(slant: 4).fill(Z.orange))
                 Text(title).font(Z.heavy(16)).foregroundColor(Z.text)
                 Spacer()
                 if let span = triggers.span {
@@ -212,7 +212,7 @@ struct TriggerCard: View {
     }
 }
 
-// MARK: - 日運宮位完整含義彈頁
+// MARK: - 日運宮位完整含義預覽彈頁
 
 struct PalaceInfoSheet: View {
     @EnvironmentObject var state: AppState
@@ -227,7 +227,7 @@ struct PalaceInfoSheet: View {
             ZBackground(accent: item.accent)
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 16) {
-                    HStack(alignment: .center) {
+                    HStack {
                         SkewTag(text: item.tag, bg: item.accent)
                         Spacer()
                         CloseButton { dismiss() }
@@ -236,11 +236,11 @@ struct PalaceInfoSheet: View {
                     HStack(alignment: .center, spacing: 12) {
                         ZStack {
                             Text(String(format: "%02d", p))
-                                .font(Z.display(100))
-                                .foregroundColor(Z.ink.opacity(0.14))
+                                .font(Z.display(104))
+                                .foregroundColor(item.accent.opacity(0.18))
                                 .offset(x: 5, y: 5)
                             Text(String(format: "%02d", p))
-                                .font(Z.display(100))
+                                .font(Z.display(104))
                                 .foregroundColor(item.accent)
                         }
                         VStack(alignment: .leading, spacing: 6) {
@@ -262,14 +262,14 @@ struct PalaceInfoSheet: View {
                     }
                     .zPanel(item.accent)
                 }
-                .padding(18)
+                .padding(16)
                 .padding(.bottom, 30)
             }
         }
     }
 }
 
-// MARK: - 九型人格檔案
+// MARK: - 九型人格完整百科
 
 struct EnneagramDetailView: View {
     @EnvironmentObject var state: AppState
@@ -284,8 +284,8 @@ struct EnneagramDetailView: View {
             ZBackground(accent: accent)
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 16) {
-                    HStack(alignment: .center) {
-                        SkewTag(text: t("九型人格檔案", "ENNEAGRAM FILE", "PERFIL ENEAGRAMA", "PROFILO ENNEAGRAMMA"), bg: Z.ink, fg: Z.lime)
+                    HStack(alignment: .top) {
+                        SkewTag(text: t("九型人格詳解", "Enneagram Profile", "Perfil del Eneagrama", "Profilo Enneagramma"), bg: Z.ink)
                         Spacer()
                         CloseButton { dismiss() }
                     }
@@ -293,14 +293,14 @@ struct EnneagramDetailView: View {
                     HStack(alignment: .center, spacing: 14) {
                         ZStack {
                             Text(verbatim: "\(type)")
-                                .font(Z.display(148))
-                                .foregroundColor(Z.ink.opacity(0.14))
+                                .font(Z.display(150))
+                                .foregroundColor(accent.opacity(0.18))
                                 .offset(x: 6, y: 6)
                             Text(verbatim: "\(type)")
-                                .font(Z.display(148))
+                                .font(Z.display(150))
                                 .foregroundColor(accent)
                         }
-                        .frame(height: 140)
+                        .frame(height: 142)
 
                         VStack(alignment: .leading, spacing: 6) {
                             SkewTag(text: Enneagram.label(type, lang: lang), bg: accent)
@@ -318,24 +318,27 @@ struct EnneagramDetailView: View {
                     }
                     .popIn()
 
-                    HStack(spacing: 5) {
-                        ForEach(1...Enneagram.count, id: \.self) { n in
-                            let col = Z.typeColor(n)
-                            let dark = (col == Z.yellow || col == Z.yellowFill || col == Z.lime)
-                            Button {
-                                Haptics.tap()
-                                withAnimation(.easeInOut(duration: 0.18)) { type = n }
-                            } label: {
-                                Text(verbatim: "\(n)")
-                                    .font(Z.displayMono(21))
-                                    .foregroundColor(n == type ? (dark ? Z.ink : Z.paper) : col)
-                                    .frame(maxWidth: .infinity)
-                                    .frame(height: 36)
-                                    .background(Parallelogram(slant: 5).fill(n == type ? col : Z.panel))
-                                    .overlay(Parallelogram(slant: 5).stroke(Z.ink.opacity(n == type ? 0.2 : 0.12), lineWidth: 1))
+                    // 1–9 型快速切換列
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 6) {
+                            ForEach(1...Enneagram.count, id: \.self) { n in
+                                let col = Z.typeColor(n)
+                                let dark = (col == Z.yellow || col == Z.yellowFill || col == Z.lime)
+                                Button {
+                                    Haptics.tap()
+                                    withAnimation(.easeInOut(duration: 0.2)) { type = n }
+                                } label: {
+                                    Text(verbatim: "\(n)")
+                                        .font(Z.display(22))
+                                        .foregroundColor(n == type ? (dark ? Z.ink : Z.paper) : col)
+                                        .frame(width: 38, height: 38)
+                                        .background(Parallelogram(slant: 6).fill(n == type ? col : Z.panel))
+                                        .overlay(Parallelogram(slant: 6).stroke(n == type ? Color.clear : Z.line, lineWidth: 1))
+                                }
+                                .buttonStyle(.plain)
                             }
-                            .buttonStyle(.plain)
                         }
+                        .padding(.vertical, 2)
                     }
 
                     VStack(alignment: .leading, spacing: 10) {
@@ -355,8 +358,8 @@ struct EnneagramDetailView: View {
                             ForEach(Array(Enneagram.section(type, i, lang: lang).enumerated()), id: \.offset) { k, line in
                                 HStack(alignment: .top, spacing: 10) {
                                     Text(String(format: "%02d", k + 1))
-                                        .font(Z.displayMono(18))
-                                        .foregroundColor(color == Z.lime ? Z.green : color)
+                                        .font(Z.display(18))
+                                        .foregroundColor(color)
                                         .frame(width: 24, alignment: .leading)
                                     Text(line)
                                         .font(.system(size: 14.5, weight: .medium))
@@ -370,7 +373,7 @@ struct EnneagramDetailView: View {
                     }
                 }
                 .id(type)
-                .padding(18)
+                .padding(16)
                 .padding(.bottom, 30)
             }
         }
@@ -379,7 +382,7 @@ struct EnneagramDetailView: View {
     private func sectionColor(_ i: Int, _ accent: Color) -> Color {
         let title = Enneagram.sectionTitle(i, lang: .zh)
         if title.contains("不健康") || title.contains("壓力") { return Z.pink }
-        if title.contains("健康") || title.contains("提升") || title.contains("安定") { return Z.lime }
+        if title.contains("健康") || title.contains("提升") || title.contains("安定") { return Z.green }
         return accent
     }
 }
@@ -396,7 +399,7 @@ struct EnneagramCard: View {
         let t = state.t
         let type = Enneagram.type(forLifeNumber: lifeNumber)
         let accent = Z.typeColor(type)
-        let tagText = customTag ?? (t("九型人格", "ENNEAGRAM", "ENEAGRAMA", "ENNEAGRAMMA") + " · " + Enneagram.label(type, lang: lang))
+        let tagText = customTag ?? (t("九型人格", "Enneagram", "Eneagrama", "Enneagramma") + " · " + Enneagram.label(type, lang: lang))
         Button {
             Haptics.tap()
             showing = true
@@ -404,17 +407,17 @@ struct EnneagramCard: View {
             HStack(spacing: 14) {
                 ZStack {
                     Text(verbatim: "\(type)")
-                        .font(Z.display(90))
-                        .foregroundColor(Z.ink.opacity(0.14))
+                        .font(Z.display(92))
+                        .foregroundColor(accent.opacity(0.18))
                         .offset(x: 4, y: 4)
                     Text(verbatim: "\(type)")
-                        .font(Z.display(90))
+                        .font(Z.display(92))
                         .foregroundColor(accent)
                 }
-                .frame(width: 58, height: 84)
+                .frame(width: 60, height: 88)
 
                 VStack(alignment: .leading, spacing: 5) {
-                    SkewTag(text: tagText, bg: Z.ink, fg: Z.lime)
+                    SkewTag(text: tagText, bg: Z.ink)
                     Text(Enneagram.name(type, lang: lang))
                         .font(Z.heavy(lang == .zh ? 24 : 19))
                         .foregroundColor(Z.text)
@@ -428,9 +431,9 @@ struct EnneagramCard: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right.2")
+                Image(systemName: "chevron.right")
                     .font(.system(size: 13, weight: .black))
-                    .foregroundColor(Z.ink)
+                    .foregroundColor(Z.dim)
             }
             .zPanel(accent)
         }

@@ -17,12 +17,13 @@ struct FortuneView: View {
         let t = state.t
         ScreenScaffold {
             ScreenHeader(title: t("運程推演", "Fortune", "Destino", "Sorte"),
-                         accent: Z.yellowFill)
+                         subtitle: t("一生大運 · 十二年流年 · 逐月月運", "Pillars · Annual · Monthly", "Pilares · Anual · Mensual", "Pilastri · Annuale · Mensile"),
+                         accent: Z.yellow)
 
             ZSegment(titles: [t("大運", "Pillars", "Pilares", "Pilastri"),
                               t("流年", "Annual", "Anual", "Annuale"),
                               t("月運", "Monthly", "Mensual", "Mensile")],
-                     selection: $seg)
+                     selection: $seg, accent: Z.yellowFill)
 
             Group {
                 switch seg {
@@ -68,7 +69,7 @@ struct FortuneView: View {
                 } onPalaceTap: {
                     aspectsPeriod = p
                 }
-                .popIn(Double(min(i, 6)) * 0.032)
+                .popIn(Double(min(i, 6)) * 0.035)
             }
         }
     }
@@ -79,8 +80,8 @@ struct FortuneView: View {
         let t = state.t
         let start = year
         let highlight = (thisYear >= start && thisYear < start + 12) ? thisYear - start : nil
-        return VStack(alignment: .leading, spacing: 9) {
-            YearStepper(year: $year, title: t("由這一年起算十二年", "Twelve years from", "Doce años desde", "Dodici anni da"),
+        return VStack(alignment: .leading, spacing: 10) {
+            YearStepper(year: $year, title: t("由這一年起算十二年", "Twelve years starting from", "Doce años desde", "Dodici anni da"),
                         lang: state.lang, birthYear: destiny.birth.year)
             ForEach(0..<12, id: \.self) { k in
                 let y = start + k
@@ -92,7 +93,7 @@ struct FortuneView: View {
                     RowLine(row: r, lang: state.lang, label: "\(y)", highlight: k == highlight)
                 }
                 .buttonStyle(PressStyle())
-                .popIn(Double(k) * 0.018)
+                .popIn(Double(k) * 0.02)
             }
         }
     }
@@ -104,8 +105,8 @@ struct FortuneView: View {
         let months = destiny.monthChart(year: year)
         let thisMonth = Calendar(identifier: .gregorian).component(.month, from: Date())
         let highlight = year == thisYear ? thisMonth - 1 : nil
-        return VStack(alignment: .leading, spacing: 9) {
-            YearStepper(year: $year, title: t("選擇流月年份", "Selected year", "Año seleccionado", "Anno selezionato"),
+        return VStack(alignment: .leading, spacing: 10) {
+            YearStepper(year: $year, title: t("選擇年份", "Selected year", "Año seleccionado", "Anno selezionato"),
                         lang: state.lang, birthYear: destiny.birth.year)
             ForEach(months) { mo in
                 Button {
@@ -115,13 +116,13 @@ struct FortuneView: View {
                     RowLine(row: mo.row, lang: state.lang, label: t.month(mo.month), highlight: mo.month - 1 == highlight, accent: Z.cyan)
                 }
                 .buttonStyle(PressStyle())
-                .popIn(Double(mo.month) * 0.018)
+                .popIn(Double(mo.month) * 0.02)
             }
         }
     }
 }
 
-/// 橫向等比例大運斜塊時間軸。
+/// 橫向等比例大運時間軸。
 struct LuckTimeline: View {
     @EnvironmentObject var state: AppState
     let periods: [LuckPeriod]
@@ -155,14 +156,14 @@ struct LuckTimeline: View {
                                         .frame(height: 48)
                                     VStack(alignment: .leading, spacing: 0) {
                                         Text(verbatim: "\(p.row.palace)")
-                                            .font(Z.displayMono(24))
+                                            .font(Z.display(24))
                                         Text(v.glyph(state.lang))
                                             .font(.system(size: 10, weight: .black))
                                     }
                                     .foregroundColor(v.badgeText)
                                     .padding(.horizontal, 12)
                                 }
-                                .overlay(Parallelogram(slant: 8).stroke(now ? Z.ink : .clear, lineWidth: 2.8))
+                                .overlay(Parallelogram(slant: 8).stroke(now ? Z.ink : .clear, lineWidth: 2.6))
                                 Text(t("\(startAge)–\(endAge)歲", "age \(startAge)–\(endAge)", "\(startAge)–\(endAge) años", "\(startAge)–\(endAge) anni"))
                                     .font(.system(size: 9.5, weight: .bold))
                                     .foregroundColor(Z.dim)
@@ -202,10 +203,11 @@ struct LuckAspectsView: View {
                 ZBackground(accent: Z.orange)
                 ScrollView(showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 14) {
-                        HStack(alignment: .center) {
+                        HStack(alignment: .top) {
                             ScreenHeader(title: t("大運十二方面", "Twelve Aspects", "Doce Aspectos", "Dodici Aspetti"),
-                                         trailing: period.span,
+                                         subtitle: period.span,
                                          accent: Z.orange)
+                            Spacer()
                             CloseButton { dismiss() }
                         }
 
@@ -226,20 +228,18 @@ struct LuckAspectsView: View {
                         SectionHeader(title: t("十二方面明細", "All twelve aspects", "Los doce aspectos", "Tutti i dodici aspetti"),
                                       accent: Z.orange)
 
-                        VStack(spacing: 8) {
-                            ForEach(aspects) { a in
-                                NavigationLink {
-                                    RowDetailView(row: a.row, displayPalace: a.aspect,
-                                                  context: t("第\(a.aspect)個方面", "Aspect \(a.aspect)", "Aspecto \(a.aspect)", "Aspetto \(a.aspect)"))
-                                } label: {
-                                    RowLine(row: a.row, lang: state.lang, palace: a.aspect, accent: Z.orange)
-                                }
-                                .buttonStyle(PressStyle())
-                                .popIn(Double(a.aspect) * 0.02)
+                        ForEach(aspects) { a in
+                            NavigationLink {
+                                RowDetailView(row: a.row, displayPalace: a.aspect,
+                                              context: t("第\(a.aspect)個方面", "Aspect \(a.aspect)", "Aspecto \(a.aspect)", "Aspetto \(a.aspect)"))
+                            } label: {
+                                RowLine(row: a.row, lang: state.lang, palace: a.aspect, accent: Z.orange)
                             }
+                            .buttonStyle(PressStyle())
+                            .popIn(Double(a.aspect) * 0.025)
                         }
                     }
-                    .padding(18)
+                    .padding(16)
                     .padding(.bottom, 30)
                 }
             }
@@ -248,7 +248,7 @@ struct LuckAspectsView: View {
     }
 }
 
-// MARK: - 合盤（名字合盤與生日合盤合在同一張切角卡內，不拆成兩半）
+// MARK: - 合盤：生日合盤 ＋ 名字合盤
 
 struct SyncView: View {
     @EnvironmentObject var state: AppState
@@ -266,29 +266,27 @@ struct SyncView: View {
         let t = state.t
         let mappedLetters = destiny.namePalaces(name)
         ScreenScaffold {
-            HStack(alignment: .center) {
-                ScreenHeader(title: t("雙人合盤", "Synastry", "Sinastría", "Sinastria"),
-                             accent: Z.pink)
-                if hasResult, !editing {
-                    Button {
-                        Haptics.tap()
-                        withAnimation(.spring(response: 0.30, dampingFraction: 0.85)) { editing = true }
-                    } label: {
-                        HStack(spacing: 5) {
-                            Image(systemName: "arrow.triangle.2.circlepath").font(.system(size: 11.5, weight: .black))
-                            Text(t("更換對象", "Change", "Cambiar", "Cambia"))
-                                .font(Z.heavy(12.5))
-                        }
-                        .foregroundColor(Z.lime)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 7.5)
-                        .background(Parallelogram(slant: 5).fill(Z.ink))
-                    }
-                    .buttonStyle(PressStyle())
-                }
-            }
+            ScreenHeader(title: t("雙人合盤", "Synastry", "Sinastría", "Sinastria"),
+                         subtitle: t("生日合盤 · 英文名字合盤", "Birth Date Synastry · Name Synastry", "Por Fecha · Por Nombre", "Per Data · Per Nome"),
+                         accent: Z.pink)
 
             if hasResult, !editing {
+                Button {
+                    Haptics.tap()
+                    withAnimation(.spring(response: 0.32, dampingFraction: 0.85)) { editing = true }
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "arrow.triangle.2.circlepath").font(.system(size: 12, weight: .black))
+                        Text(t("更換合盤對象", "Change partner", "Cambiar persona", "Cambia persona"))
+                            .font(Z.heavy(13))
+                    }
+                    .foregroundColor(Z.paper)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 8.5)
+                    .background(Parallelogram(slant: 6).fill(Z.ink))
+                }
+                .buttonStyle(PressStyle())
+
                 if let p = partner {
                     SyncResult(me: state.owner, meDestiny: destiny, partner: p) { item in detail = item }
                         .id(p.id)
@@ -308,7 +306,7 @@ struct SyncView: View {
                             Haptics.heavy()
                             dismissKeyboard()
                             let n = name.trimmingCharacters(in: .whitespacesAndNewlines)
-                            withAnimation(.spring(response: 0.36, dampingFraction: 0.82)) {
+                            withAnimation(.spring(response: 0.38, dampingFraction: 0.82)) {
                                 nameSync = n
                                 partner = nil
                                 editing = false
@@ -320,11 +318,9 @@ struct SyncView: View {
                                 .padding(.horizontal, 16)
                                 .padding(.vertical, 12.5)
                                 .background(CutCornerShape.zzz(10).fill(Z.pink))
-                                .overlay(CutCornerShape.zzz(10).stroke(Z.ink.opacity(0.25), lineWidth: 1.2))
                         }
                         .buttonStyle(PressStyle())
-                        .opacity(mappedLetters.isEmpty ? 0.42 : 1)
-                        .disabled(mappedLetters.isEmpty)
+                        .opacity(mappedLetters.isEmpty ? 0.45 : 1)
                     }
 
                     if !mappedLetters.isEmpty {
@@ -348,7 +344,7 @@ struct SyncView: View {
 
                     ZButton(title: t("開始合盤", "Sync Charts", "Combinar Cartas", "Combina le Carte"), color: Z.pink) {
                         let p = Profile(name: "", date: date)
-                        withAnimation(.spring(response: 0.36, dampingFraction: 0.82)) {
+                        withAnimation(.spring(response: 0.38, dampingFraction: 0.82)) {
                             partner = p
                             nameSync = nil
                             editing = false
@@ -374,7 +370,7 @@ struct NameSyncResult: View {
         let t = state.t
         let lang = state.lang
         let items = destiny.namePalaces(name)
-        VStack(alignment: .leading, spacing: 11) {
+        VStack(alignment: .leading, spacing: 12) {
             SectionHeader(title: t("名字合盤", "Name Synastry", "Sinastría por Nombre", "Sinastria per Nome") + " · " + name,
                           accent: Z.pink)
             VStack(spacing: 8) {
@@ -390,6 +386,7 @@ struct NameSyncResult: View {
                     .buttonStyle(PressStyle())
                 }
             }
+            .zPanel(Z.pink)
             .popIn()
         }
     }
@@ -409,25 +406,23 @@ struct SyncResult: View {
         let syn = meDestiny.synastry(with: other)
 
         VStack(alignment: .leading, spacing: 16) {
+            // 雙方對照卡
             HStack(spacing: 8) {
                 side(me?.displayName(lang) ?? t("命主", "Seeker", "Consultante", "Consultante"), meDestiny, Z.green, .leading)
                 ZStack {
                     Parallelogram(slant: 8).fill(Z.pink).frame(width: 46, height: 34)
-                    Text("VS").font(Z.display(24)).foregroundColor(Z.paper)
+                    Text("×").font(.system(size: 22, weight: .black)).foregroundColor(Z.paper)
                 }
                 side(t("對方", "Partner", "Pareja", "Partner"), other, Z.cyan, .trailing)
             }
             .padding(14)
-            .background(
-                ZStack {
-                    CutCornerShape.zzz(18).fill(Color.black.opacity(0.075)).offset(x: 2.5, y: 3)
-                    CutCornerShape.zzz(18).fill(Z.panel)
-                }
-            )
-            .overlay(HalftoneField(color: Z.pink.opacity(0.09), spacing: 10).clipShape(CutCornerShape.zzz(18)))
-            .overlay(CutCornerShape.zzz(18).stroke(Z.ink.opacity(0.18), lineWidth: 1.3))
+            .background(CutCornerShape.zzz(18).fill(Z.panel))
+            .overlay(HalftoneField(color: Z.pink.opacity(0.08), spacing: 10).clipShape(CutCornerShape.zzz(18)))
+            .overlay(CutCornerShape.zzz(18).stroke(Z.pink.opacity(0.45), lineWidth: 1.3))
+            .shadow(color: Color.black.opacity(0.05), radius: 10, y: 4)
             .popIn()
 
+            // 合盤靈數與合盤九型卡
             EnneagramCard(lifeNumber: syn.lifeNumber,
                           customTag: t("合盤靈數 \(syn.lifeNumber)", "Composite Number \(syn.lifeNumber)", "Número Combinado \(syn.lifeNumber)", "Numero Combinato \(syn.lifeNumber)"))
                 .popIn(0.04)
@@ -444,7 +439,7 @@ struct SyncResult: View {
     private func side(_ name: String, _ d: Destiny, _ color: Color, _ alignment: HorizontalAlignment) -> some View {
         let t = state.t
         let type = Enneagram.type(forLifeNumber: d.lifeNumber)
-        return VStack(alignment: alignment, spacing: 3) {
+        return VStack(alignment: alignment, spacing: 4) {
             Text(name)
                 .font(Z.heavy(16))
                 .foregroundColor(Z.text)
@@ -458,7 +453,7 @@ struct SyncResult: View {
                     .font(.system(size: 10, weight: .heavy))
                     .foregroundColor(Z.dim)
                 Text(verbatim: "\(d.lifeNumber)")
-                    .font(Z.displayMono(34))
+                    .font(Z.display(34))
                     .foregroundColor(color)
             }
             Text(Enneagram.name(type, lang: state.lang))
@@ -471,7 +466,7 @@ struct SyncResult: View {
     }
 }
 
-// MARK: - 設定
+// MARK: - 設定（含十二宮含義辭典）
 
 struct SettingsView: View {
     @EnvironmentObject var state: AppState
@@ -486,10 +481,12 @@ struct SettingsView: View {
         let lang = state.lang
         ScreenScaffold {
             ScreenHeader(title: t("設定與宮義", "Settings", "Ajustes", "Impostazioni"),
-                         accent: Z.lime)
+                         subtitle: t("本命資料 · 語言切換 · 十二宮完整含義", "Profile · Language · Twelve-Palace Lexicon", "Perfil · Idioma · Significados", "Profilo · Lingua · Significati"),
+                         accent: Z.ink)
 
+            // 本人資料
             VStack(alignment: .leading, spacing: 12) {
-                SectionHeader(title: t("本命資料", "Your Birth Profile", "Tus Datos", "I Tuoi Dati"), accent: Z.lime)
+                SectionHeader(title: t("本命資料", "Your Birth Profile", "Tus Datos", "I Tuoi Dati"), accent: Z.green)
                 HStack {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(owner.displayName(lang)).font(Z.heavy(20)).foregroundColor(Z.text)
@@ -499,7 +496,7 @@ struct SettingsView: View {
                     VStack(spacing: 0) {
                         Text(t.lifeNumber).font(.system(size: 9.5, weight: .heavy)).foregroundColor(Z.dim)
                         Text(verbatim: "\(destiny.lifeNumber)")
-                            .font(Z.displayMono(34))
+                            .font(Z.display(34))
                             .foregroundColor(Z.typeColor(destiny.lifeNumber))
                     }
                 }
@@ -511,19 +508,21 @@ struct SettingsView: View {
                 }
                 .buttonStyle(PressStyle())
             }
-            .zPanel(Z.lime)
+            .zPanel(Z.green)
 
-            VStack(alignment: .leading, spacing: 9) {
+            // 語言
+            VStack(alignment: .leading, spacing: 10) {
                 SectionHeader(title: t("介面語言", "Language", "Idioma", "Lingua"), accent: Z.cyan)
                 ForEach(Lang.available, id: \.self) { l in
-                    choice(l.title, on: l == state.lang) { state.lang = l }
+                    choice(l.title, on: l == state.lang, color: Z.cyan) { state.lang = l }
                 }
             }
             .zPanel(Z.cyan)
 
+            // 十二宮含義
             VStack(alignment: .leading, spacing: 10) {
                 SectionHeader(title: t("十二宮含義", "Meanings of the Twelve Palaces", "Significados de los Doce Palacios", "Significati dei Dodici Palazzi"),
-                              accent: Z.yellowFill)
+                              accent: Z.yellow)
                 ForEach(1...12, id: \.self) { n in
                     PalaceIndexRow(palace: n, open: openPalace == n) {
                         Haptics.tap()
@@ -533,8 +532,9 @@ struct SettingsView: View {
                     }
                 }
             }
-            .zPanel(Z.yellowFill)
+            .zPanel(Z.yellow)
 
+            // 清除資料
             VStack(alignment: .leading, spacing: 12) {
                 SectionHeader(title: t("本機資料", "Storage", "Datos", "Dati"), accent: Z.pink)
                 Button {
@@ -553,11 +553,6 @@ struct SettingsView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .zPanel(Z.pink)
-
-            Text("MAY · NINE & TWELVE")
-                .font(Z.mono(10.5, .bold))
-                .foregroundColor(Z.dim)
-                .frame(maxWidth: .infinity)
         }
         .sheet(isPresented: $editing) {
             ProfileEditor(profile: owner).environmentObject(state)
@@ -592,21 +587,21 @@ struct SettingsView: View {
         .background(Parallelogram(slant: 6).fill(Z.panel2))
     }
 
-    private func choice(_ title: String, on: Bool, action: @escaping () -> Void) -> some View {
+    private func choice(_ title: String, on: Bool, color: Color, action: @escaping () -> Void) -> some View {
         Button {
             Haptics.tap()
             withAnimation(.easeOut(duration: 0.18)) { action() }
         } label: {
             HStack {
-                Text(title).font(Z.heavy(15)).foregroundColor(Z.ink)
+                Text(title).font(Z.heavy(15)).foregroundColor(on ? Z.paper : Z.text)
                 Spacer()
                 if on {
-                    Image(systemName: "checkmark").font(.system(size: 13, weight: .black)).foregroundColor(Z.ink)
+                    Image(systemName: "checkmark").font(.system(size: 13, weight: .black)).foregroundColor(Z.paper)
                 }
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 10.5)
-            .background(Parallelogram(slant: 6).fill(on ? Z.lime : Z.panel2))
+            .background(Parallelogram(slant: 6).fill(on ? color : Z.panel2))
         }
         .buttonStyle(.plain)
     }
@@ -624,13 +619,13 @@ struct PalaceIndexRow: View {
             Button(action: toggle) {
                 HStack(spacing: 10) {
                     Text(String(format: "%02d", palace))
-                        .font(Z.displayMono(26))
+                        .font(Z.display(26))
                         .foregroundColor(open ? Z.green : Z.text)
                         .frame(width: 34, alignment: .leading)
                     ElementTag(element: Element.of(palace: palace), lang: lang, compact: true)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(Palace.shortName(palace, lang: lang)).font(Z.heavy(14)).foregroundColor(Z.text)
-                        Text(Palace.brief(palace, lang: lang)).font(.system(size: 11.5)).foregroundColor(Z.dim).lineLimit(1)
+                        Text(Palace.brief(palace, lang: lang)).font(.system(size: 11.5)).foregroundColor(Z.dim).lineLimit(2)
                     }
                     Spacer()
                     Image(systemName: open ? "minus" : "plus")
@@ -645,7 +640,7 @@ struct PalaceIndexRow: View {
                     .transition(.opacity.combined(with: .move(edge: .top)))
             }
             if palace < 12 {
-                Rectangle().fill(Z.line.opacity(0.8)).frame(height: 1)
+                Rectangle().fill(Z.line.opacity(0.75)).frame(height: 1)
             }
         }
     }
