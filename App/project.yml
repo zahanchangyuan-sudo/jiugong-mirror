@@ -26,8 +26,8 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         UILaunchScreen:
           UIColorName: LaunchBG
-        UIUserInterfaceStyle: Light
-        UIStatusBarStyle: UIStatusBarStyleDarkContent
+        UIUserInterfaceStyle: Dark
+        UIStatusBarStyle: UIStatusBarStyleLightContent
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
         UIApplicationSceneManifest:
@@ -37,8 +37,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.jiugongjing.app
         PRODUCT_NAME: Jiugong
-        MARKETING_VERSION: "3.0.0"
-        CURRENT_PROJECT_VERSION: "11"
+        MARKETING_VERSION: "4.0.0"
+        CURRENT_PROJECT_VERSION: "12"
         TARGETED_DEVICE_FAMILY: "1"
         SWIFT_VERSION: "5.0"
         SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) LOCALE_ALL"

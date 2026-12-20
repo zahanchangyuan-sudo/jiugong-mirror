@@ -50,7 +50,7 @@ struct TodayView: View {
             SummaryCard(tag: t("流年", "YEAR", "AÑO", "ANNO"),
                         title: t("\(y)年流年", "\(y) — Annual", "\(y) — Anual", "\(y) — Annuale"),
                         caption: t("整年的運勢", "Full year", "Todo el año", "Tutto l'anno"),
-                        row: yearRow, lang: lang, accent: Z.violet, showElement: false) {
+                        row: yearRow, lang: lang, accent: Z.crimson, showElement: false) {
                 detail = DetailItem(row: yearRow, triggers: .yearNatal(y, in: destiny), context: t("\(y) 流年", "\(y) Annual", "\(y) Anual", "\(y) Annuale"))
             }
             .popIn(0.12)
@@ -79,7 +79,7 @@ struct TodayView: View {
     }
 }
 
-/// 頂部清透命主卡（Cult UI Luminous Bento Card：無厚重黑塊、柔光靈數方磚＋潔淨排版）
+/// Persona 5 怪盜檔案卡（STATUS / CONFIDANT 風格：曜墨星盤靈數塊＋銳利純白檔案欄）
 struct HeroProfileCard: View {
     @EnvironmentObject var state: AppState
     let owner: Profile
@@ -91,106 +91,125 @@ struct HeroProfileCard: View {
         let t = state.t
         let lang = state.lang
         let type = Enneagram.type(forLifeNumber: destiny.lifeNumber)
-        let accent = Z.typeColor(type)
         let age = max(0, year - destiny.birth.year)
-        let cardShape = RoundedRectangle(cornerRadius: 24, style: .continuous)
-        let tileShape = RoundedRectangle(cornerRadius: 18, style: .continuous)
 
         Button {
             Haptics.tap()
             showType = true
         } label: {
-            VStack(spacing: 14) {
-                HStack(alignment: .center, spacing: 14) {
-                    // 左側柔光靈數方磚
-                    VStack(spacing: 1) {
+            HStack(spacing: 0) {
+                // 左側：P5 曜墨怪盜星靈數徽章
+                ZStack {
+                    Z.ink
+                    P5Star()
+                        .fill(Z.crimson.opacity(0.28))
+                        .frame(width: 112, height: 112)
+                        .rotationEffect(.degrees(-14))
+                        .offset(x: -10, y: 12)
+
+                    VStack(spacing: 3) {
                         Text(t.lifeNumber)
-                            .font(.system(size: 10, weight: .semibold))
-                            .foregroundColor(accent.opacity(0.85))
+                            .font(.system(size: 10.5, weight: .black))
+                            .foregroundColor(Z.paper)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 2)
+                            .background(P5Slant(slant: 4).fill(Z.crimson))
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
-                        Text(verbatim: "\(destiny.lifeNumber)")
-                            .font(Z.display(38))
-                            .foregroundColor(accent)
-                            .contentTransition(.numericText())
-                    }
-                    .frame(width: 72, height: 74)
-                    .background(
-                        tileShape.fill(
-                            LinearGradient(
-                                colors: [accent.opacity(0.14), accent.opacity(0.06)],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-                    )
-                    .overlay(tileShape.stroke(accent.opacity(0.20), lineWidth: 0.9))
 
-                    // 右側命主資訊
-                    VStack(alignment: .leading, spacing: 4) {
-                        HStack(alignment: .center, spacing: 6) {
-                            Text(owner.displayName(lang))
-                                .font(.system(size: 20, weight: .bold))
-                                .tracking(-0.3)
-                                .foregroundColor(Z.text)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.65)
-                            Spacer(minLength: 4)
-                            HaloBadge(text: Enneagram.label(type, lang: lang), color: accent, size: 10.5)
+                        ZStack {
+                            Text(verbatim: "\(destiny.lifeNumber)")
+                                .font(Z.display(84))
+                                .foregroundColor(Z.crimson)
+                                .offset(x: 3.5, y: 3.5)
+                            Text(verbatim: "\(destiny.lifeNumber)")
+                                .font(Z.display(84))
+                                .foregroundColor(Z.paper)
+                                .contentTransition(.numericText())
                         }
+                        .frame(height: 74)
 
-                        Text(t.date(destiny.birth) + "  ·  " + t("\(age)歲", "age \(age)", "\(age) años", "\(age) anni"))
-                            .font(.system(size: 12, weight: .medium).monospacedDigit())
-                            .foregroundColor(Z.dim)
-                            .contentTransition(.numericText())
+                        Text("\(t.lifePalace) · \(Palace.shortName(destiny.lifeNumber, lang: lang))")
+                            .font(.system(size: 10, weight: .black))
+                            .foregroundColor(Z.ink)
                             .lineLimit(1)
-                            .minimumScaleFactor(0.75)
-
-                        Text(Enneagram.name(type, lang: lang) + " · " + Enneagram.tagline(type, lang: lang))
-                            .font(.system(size: 12.5, weight: .medium))
-                            .foregroundColor(Z.text.opacity(0.78))
-                            .lineLimit(1)
-                            .truncationMode(.tail)
-                            .padding(.top, 2)
+                            .minimumScaleFactor(0.62)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 2.5)
+                            .background(P5Slant(slant: 4).fill(Z.paper))
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 12)
                 }
+                .frame(width: 118)
+                .clipped()
 
-                Rectangle().fill(Z.line.opacity(0.8)).frame(height: 0.75)
+                // 中央銳利分割線
+                Rectangle().fill(Z.ink).frame(width: 2.5)
 
-                HStack(spacing: 8) {
-                    Text("\(t.lifePalace) · \(Palace.shortName(destiny.lifeNumber, lang: lang))")
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundColor(Z.text.opacity(0.84))
+                // 右側：純白高對比個人檔案
+                VStack(alignment: .leading, spacing: 5.5) {
+                    HStack(alignment: .center, spacing: 6) {
+                        Text(owner.displayName(lang))
+                            .font(.system(size: 21, weight: .black))
+                            .foregroundColor(Z.text)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.65)
+                        Spacer(minLength: 4)
+                        SkewTag(text: Enneagram.label(type, lang: lang), bg: Z.crimson, size: 10.5)
+                    }
+
+                    Text(t.date(destiny.birth) + "  ·  " + t("\(age)歲", "age \(age)", "\(age) años", "\(age) anni"))
+                        .font(Z.mono(11, .bold))
+                        .foregroundColor(Z.dim)
+                        .contentTransition(.numericText())
                         .lineLimit(1)
                         .minimumScaleFactor(0.75)
-                    Spacer()
-                    HStack(spacing: 4) {
-                        Text(t("九型詳解", "Personality profile", "Perfil completo", "Profilo completo"))
-                            .font(.system(size: 12, weight: .medium))
-                            .foregroundColor(Z.dim)
-                        Image(systemName: "chevron.right")
-                            .font(.system(size: 10, weight: .semibold))
-                            .foregroundColor(Z.dim2)
+
+                    Rectangle().fill(Z.ink).frame(height: 1.5)
+                        .padding(.vertical, 1.5)
+
+                    Text(Enneagram.name(type, lang: lang))
+                        .font(.system(size: lang == .zh ? 19 : 16.5, weight: .black))
+                        .foregroundColor(Z.crimson)
+                        .skew(-0.08)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.65)
+
+                    Text(Enneagram.tagline(type, lang: lang))
+                        .font(.system(size: 11.5, weight: .bold))
+                        .foregroundColor(Z.dim)
+                        .lineSpacing(1.5)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+
+                    HStack {
+                        Spacer()
+                        HStack(spacing: 4) {
+                            Text(t("九型詳解", "Personality profile", "Perfil completo", "Profilo completo"))
+                                .font(.system(size: 10.5, weight: .black))
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 9.5, weight: .black))
+                        }
+                        .foregroundColor(Z.paper)
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 3.5)
+                        .background(P5Slant(slant: 4).fill(Z.ink))
                     }
+                    .padding(.top, 2)
+                }
+                .padding(13)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Z.panel)
+            }
+            .clipShape(P5Quad.card)
+            .background {
+                ZStack {
+                    P5Quad.card.fill(Z.ink).offset(x: 5, y: 5)
+                    P5Quad.card.stroke(Z.paper, style: StrokeStyle(lineWidth: 6.5, lineJoin: .miter))
                 }
             }
-            .padding(16)
-            .background(
-                ZStack(alignment: .topLeading) {
-                    cardShape.fill(Z.panel)
-                    RadialGradient(
-                        colors: [accent.opacity(0.075), accent.opacity(0.0)],
-                        center: .topLeading,
-                        startRadius: 4,
-                        endRadius: 210
-                    )
-                }
-                .clipShape(cardShape)
-                .shadow(color: Color.black.opacity(0.045), radius: 20, x: 0, y: 8)
-                .shadow(color: Color.black.opacity(0.022), radius: 3, x: 0, y: 1)
-            )
-            .overlay(cardShape.stroke(Color.black.opacity(0.055), lineWidth: 0.8))
+            .overlay(P5Quad.card.stroke(Z.ink, style: StrokeStyle(lineWidth: 2.6, lineJoin: .miter)))
         }
         .buttonStyle(PressStyle())
         .sheet(isPresented: $showType) {
@@ -199,7 +218,7 @@ struct HeroProfileCard: View {
     }
 }
 
-/// 日期切換膠囊條（Animate UI Inline Pill）
+/// Persona 5 經典日曆切換條
 struct DateStrip: View {
     @EnvironmentObject var state: AppState
     @Binding var date: Date
@@ -215,19 +234,24 @@ struct DateStrip: View {
                 .environment(\.locale, state.lang.locale)
                 .environment(\.calendar, cal)
                 .colorScheme(.light)
-                .tint(Z.ink)
+                .tint(Z.crimson)
                 .fixedSize()
+                .padding(.horizontal, 6)
+                .padding(.vertical, 2)
+                .background(P5Slant(slant: 5).fill(Z.paper))
+
             if !cal.isDateInToday(date) {
                 Button {
                     Haptics.tap()
-                    withAnimation(.spring(response: 0.30, dampingFraction: 0.82)) { date = Date() }
+                    withAnimation(.spring(response: 0.28, dampingFraction: 0.80)) { date = Date() }
                 } label: {
                     Text(t("今天", "Today", "Hoy", "Oggi"))
-                        .font(.system(size: 11.5, weight: .semibold))
-                        .foregroundColor(Z.paper)
-                        .padding(.horizontal, 10)
+                        .font(.system(size: 11, weight: .black))
+                        .foregroundColor(Z.ink)
+                        .padding(.horizontal, 9)
                         .padding(.vertical, 5)
-                        .background(Capsule().fill(Z.ink))
+                        .background(P5Slant(slant: 4).fill(Z.yellowFill))
+                        .overlay(P5Slant(slant: 4).stroke(Z.paper, lineWidth: 1.4))
                 }
                 .buttonStyle(PressStyle())
                 .transition(.scale(scale: 0.85).combined(with: .opacity))
@@ -235,20 +259,12 @@ struct DateStrip: View {
             Spacer(minLength: 0)
             stepButton("chevron.right") { shift(1) }
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 7)
-        .background(
-            Capsule()
-                .fill(Z.panel)
-                .shadow(color: Color.black.opacity(0.04), radius: 14, y: 5)
-                .shadow(color: Color.black.opacity(0.02), radius: 2, y: 1)
-        )
-        .overlay(Capsule().stroke(Color.black.opacity(0.055), lineWidth: 0.8))
+        .p5DarkPanel(shape: .banner, padding: 8.5)
     }
 
     private func shift(_ v: Int) {
         Haptics.tap()
-        withAnimation(.spring(response: 0.28, dampingFraction: 0.84)) {
+        withAnimation(.spring(response: 0.26, dampingFraction: 0.82)) {
             date = cal.date(byAdding: .day, value: v, to: date) ?? date
         }
     }
@@ -256,16 +272,17 @@ struct DateStrip: View {
     private func stepButton(_ icon: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: icon)
-                .font(.system(size: 12.5, weight: .semibold))
-                .foregroundColor(Z.text)
-                .frame(width: 34, height: 34)
-                .background(Circle().fill(Z.panel2))
+                .font(.system(size: 13, weight: .black))
+                .foregroundColor(Z.paper)
+                .frame(width: 36, height: 34)
+                .background(P5Slant(slant: 5).fill(Z.crimson))
+                .overlay(P5Slant(slant: 5).stroke(Z.paper, lineWidth: 1.6))
         }
         .buttonStyle(PressStyle())
     }
 }
 
-/// 白天／晚上日運雙聯 Bento 卡：去除螢光色帶與多餘裝飾、無宮位五行，以溫潤日光與靜謐夜色漸層區分晝夜。
+/// Persona 5「晝／夜」日運卡（對應 P5 放學後 DAYTIME 與夜晚 EVENING：白晝純白 × 黑夜曜墨、無多餘豎線、無宮位五行）
 struct DayNightCard: View {
     @EnvironmentObject var state: AppState
     let fortune: DayFortune
@@ -273,117 +290,132 @@ struct DayNightCard: View {
     let day: Int
     var onSelectPalace: (Int, String, Color) -> Void
 
-    private static let dayAccent = Color(hex: 0xC97A00)
-    private static let nightAccent = Color(hex: 0x5B5CE6)
+    private static let dayAccent = Color(hex: 0xDF0012)
+    private static let nightAccent = Color(hex: 0xFFD600)
 
     var body: some View {
         let t = state.t
         let dayLabel = t("白天日運", "Daytime", "Día", "Giorno")
         let nightLabel = t("晚上日運", "Night", "Noche", "Notte")
 
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .center, spacing: 8) {
-                Text(t("日運", "Daily", "Diario", "Giorno"))
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundColor(Z.dim)
-                    .padding(.horizontal, 9)
-                    .padding(.vertical, 3.5)
-                    .background(Capsule().fill(Z.panel2))
+        VStack(alignment: .leading, spacing: 0) {
+            // 曜墨日運頂欄（無右側多餘豎線）
+            HStack(spacing: 8) {
+                SkewTag(text: t("日運", "DAILY", "DIARIO", "GIORNO"), bg: Z.crimson, fg: Z.paper)
                 Text(t("\(month)月\(day)日", "\(day) \(t.month(month))", "\(day) \(t.month(month))", "\(day) \(t.month(month))"))
-                    .font(.system(size: 15, weight: .bold).monospacedDigit())
-                    .foregroundColor(Z.text)
+                    .font(Z.condensed(16, .black))
+                    .foregroundColor(Z.paper)
                     .contentTransition(.numericText())
                 Spacer()
             }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 9.5)
+            .background(Z.ink)
 
-            HStack(spacing: 10) {
+            Rectangle().fill(Z.paper).frame(height: 2)
+
+            // 晝白 × 夜墨 強烈雙聯對比
+            HStack(spacing: 0) {
                 half(
                     icon: "sun.max.fill",
                     label: dayLabel,
                     palace: fortune.dayPalace,
-                    color: Self.dayAccent,
-                    gradient: [Color(hex: 0xFFFDF7), Color(hex: 0xFFF6E6)]
+                    dark: false,
+                    accent: Self.dayAccent
                 ) {
                     onSelectPalace(fortune.dayPalace, dayLabel, Self.dayAccent)
                 }
+
+                Rectangle().fill(Z.ink).frame(width: 2.5)
 
                 half(
                     icon: "moon.stars.fill",
                     label: nightLabel,
                     palace: fortune.nightPalace,
-                    color: Self.nightAccent,
-                    gradient: [Color(hex: 0xFAF9FF), Color(hex: 0xF0EFFF)]
+                    dark: true,
+                    accent: Self.nightAccent
                 ) {
-                    onSelectPalace(fortune.nightPalace, nightLabel, Self.nightAccent)
+                    onSelectPalace(fortune.nightPalace, nightLabel, Z.violet)
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
         }
-        .zPanel(cut: 24, padding: 14)
+        .clipShape(P5Quad.card)
+        .background {
+            ZStack {
+                P5Quad.card.fill(Z.ink).offset(x: 5, y: 5)
+                P5Quad.card.stroke(Z.paper, style: StrokeStyle(lineWidth: 6.5, lineJoin: .miter))
+            }
+        }
+        .overlay(P5Quad.card.stroke(Z.ink, style: StrokeStyle(lineWidth: 2.6, lineJoin: .miter)))
     }
 
-    private func half(icon: String, label: String, palace: Int, color: Color, gradient: [Color], action: @escaping () -> Void) -> some View {
+    private func half(icon: String, label: String, palace: Int, dark: Bool, accent: Color, action: @escaping () -> Void) -> some View {
         let lang = state.lang
-        let tileShape = RoundedRectangle(cornerRadius: 18, style: .continuous)
+        let titleColor = dark ? Z.paper : Z.text
+        let subColor = dark ? Z.paper.opacity(0.72) : Z.dim
         return Button {
             Haptics.tap()
             action()
         } label: {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 7) {
                     Image(systemName: icon)
-                        .font(.system(size: 11.5, weight: .semibold))
-                        .foregroundColor(color)
-                        .frame(width: 25, height: 25)
-                        .background(
-                            Circle()
-                                .fill(Z.panel)
-                                .shadow(color: color.opacity(0.14), radius: 4, y: 1)
-                        )
+                        .font(.system(size: 11.5, weight: .black))
+                        .foregroundColor(dark ? Z.ink : Z.paper)
+                        .frame(width: 24, height: 24)
+                        .background(P5Slant(slant: 4).fill(dark ? Z.yellowFill : Z.crimson))
                     Text(label)
-                        .font(.system(size: 12.5, weight: .semibold))
-                        .foregroundColor(Z.text.opacity(0.84))
+                        .font(.system(size: 13, weight: .black))
+                        .foregroundColor(titleColor)
                         .lineLimit(1)
                         .minimumScaleFactor(0.75)
                     Spacer(minLength: 0)
                 }
 
-                HStack(alignment: .firstTextBaseline, spacing: 3) {
-                    Text(verbatim: "\(palace)")
-                        .font(Z.display(42))
-                        .foregroundColor(color)
-                        .contentTransition(.numericText())
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    ZStack {
+                        Text(verbatim: "\(palace)")
+                            .font(Z.display(58))
+                            .foregroundColor(dark ? Z.crimson : Z.ink.opacity(0.14))
+                            .offset(x: 3, y: 3)
+                        Text(verbatim: "\(palace)")
+                            .font(Z.display(58))
+                            .foregroundColor(dark ? Z.paper : Z.crimson)
+                            .contentTransition(.numericText())
+                    }
                     Text(state.t("宮", "PAL.", "PAL.", "PAL."))
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundColor(color.opacity(0.72))
+                        .font(.system(size: 12, weight: .black))
+                        .foregroundColor(subColor)
                 }
+                .frame(height: 54)
+
+                Rectangle()
+                    .fill(dark ? Z.paper.opacity(0.22) : Z.ink.opacity(0.16))
+                    .frame(height: 1.5)
 
                 VStack(alignment: .leading, spacing: 3.5) {
                     Text(Palace.shortName(palace, lang: lang))
-                        .font(.system(size: 15, weight: .bold))
-                        .foregroundColor(Z.text)
+                        .font(.system(size: 15, weight: .black))
+                        .foregroundColor(titleColor)
                         .lineLimit(1)
                         .minimumScaleFactor(0.75)
                     Text(Palace.brief(palace, lang: lang))
-                        .font(.system(size: 11.5, weight: .regular))
-                        .foregroundColor(Z.dim)
+                        .font(.system(size: 11.5, weight: .semibold))
+                        .foregroundColor(subColor)
                         .lineSpacing(2.5)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
             }
-            .padding(13)
+            .padding(.horizontal, 13)
+            .padding(.vertical, 14)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .background(
-                tileShape.fill(
-                    LinearGradient(colors: gradient, startPoint: .topLeading, endPoint: .bottomTrailing)
-                )
-            )
-            .overlay(tileShape.stroke(color.opacity(0.15), lineWidth: 0.85))
-            .contentShape(tileShape)
+            .background(dark ? Z.ink2 : Z.panel)
+            .contentShape(Rectangle())
         }
-        .buttonStyle(PressStyle())
+        .buttonStyle(.plain)
     }
 }
 
@@ -398,7 +430,6 @@ struct ChartScreen: View {
     var body: some View {
         let t = state.t
         let lang = state.lang
-        let accent = Z.typeColor(Enneagram.type(forLifeNumber: destiny.lifeNumber))
         let b = destiny.birth
 
         ScreenScaffold {
@@ -406,20 +437,21 @@ struct ChartScreen: View {
                          subtitle: t("靈數命宮 · 九型人格 · 十二宮全盤", "Life Number · Enneagram · Twelve Palaces", "Número de Vida · Eneagrama · Doce Palacios", "Numero di Vita · Enneagramma · Dodici Palazzi"))
 
             HStack(spacing: 0) {
-                stat(t.lifeNumber, "\(destiny.lifeNumber)", accent)
+                stat(t.lifeNumber, "\(destiny.lifeNumber)", Z.crimson)
                 divider
                 stat(t.lifePalace, Palace.shortName(destiny.lifeNumber, lang: lang), Z.text)
                 divider
                 stat(t("出生日期", "Born", "Nacimiento", "Nascita"), String(format: "%04d.%02d.%02d", b.year, b.month, b.day), Z.text)
             }
-            .zPanel(cut: 22, padding: 14)
+            .zPanel(padding: 13)
             .popIn()
 
             EnneagramCard(lifeNumber: destiny.lifeNumber)
                 .popIn(0.04)
 
             HStack {
-                SectionHeader(title: t("本命十二宮", "The Twelve Palaces", "Los Doce Palacios", "I Dodici Palazzi"))
+                SectionHeader(title: t("本命十二宮", "The Twelve Palaces", "Los Doce Palacios", "I Dodici Palazzi"),
+                              onRedBackground: true)
                 HStack(spacing: 5) {
                     legend(.good)
                     legend(.neutral)
@@ -427,9 +459,8 @@ struct ChartScreen: View {
                 }
                 .fixedSize()
             }
-            .padding(.top, 2)
 
-            PalaceList(rows: destiny.natalChart, lang: lang, accent: accent) { _, r in
+            PalaceList(rows: destiny.natalChart, lang: lang, accent: Z.crimson) { _, r in
                 detail = DetailItem(row: r, triggers: .natal(r, in: destiny), context: t("本命", "Natal", "Natal", "Natale"))
             }
         }
@@ -439,22 +470,22 @@ struct ChartScreen: View {
     }
 
     private var divider: some View {
-        Rectangle().fill(Z.line).frame(width: 0.75, height: 34)
+        Rectangle().fill(Z.ink.opacity(0.18)).frame(width: 1.5, height: 36)
     }
 
     private func stat(_ label: String, _ value: String, _ color: Color) -> some View {
-        VStack(spacing: 4) {
+        VStack(spacing: 3) {
             Text(label)
-                .font(.system(size: 11, weight: .medium))
+                .font(.system(size: 10.5, weight: .black))
                 .foregroundColor(Z.dim)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             Text(verbatim: value)
-                .font(value.count <= 2 ? Z.display(28) : .system(size: 16, weight: .bold).monospacedDigit())
+                .font(value.count <= 2 ? Z.display(34) : .system(size: 16, weight: .black).monospacedDigit())
                 .foregroundColor(color)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
-                .frame(height: 32)
+                .frame(height: 36)
         }
         .frame(maxWidth: .infinity)
     }
@@ -462,16 +493,16 @@ struct ChartScreen: View {
     private func legend(_ v: Verdict) -> some View {
         HStack(spacing: 3) {
             Text(v.glyph(state.lang))
-                .font(.system(size: 10.5, weight: .bold))
-                .foregroundColor(v.color)
-                .padding(.horizontal, 7)
-                .padding(.vertical, 2.5)
-                .background(Capsule().fill(v.softFill))
-                .overlay(Capsule().stroke(v.color.opacity(0.22), lineWidth: 0.7))
+                .font(.system(size: 11, weight: .black))
+                .foregroundColor(v.badgeText)
+                .padding(.horizontal, 6.5)
+                .padding(.vertical, 2)
+                .background(P5Slant(slant: 3.5).fill(v.badgeFill))
+                .overlay(P5Slant(slant: 3.5).stroke(Z.ink, lineWidth: 1.2))
             if state.lang != .zh {
                 Text(state.t.verdict(v))
-                    .font(.system(size: 10.5, weight: .medium))
-                    .foregroundColor(Z.dim)
+                    .font(.system(size: 10.5, weight: .black))
+                    .foregroundColor(Z.paper)
             }
         }
     }
