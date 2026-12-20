@@ -2,165 +2,148 @@ import Foundation
 import SwiftUI
 import JiugongCore
 
-// MARK: - 標籤與標題（Cult UI Halo Badge × 極簡編輯部排版）
+// MARK: - 標籤與標題（Cult UI Halo Capsule × 現代編輯部字體排印）
 
 struct SkewTag: View {
     let text: String
-    var bg: Color = Z.lime
+    var bg: Color = Z.ink
     var fg: Color? = nil
     var size: CGFloat = 11
 
     var body: some View {
         let autoFG: Color = {
             if let fg = fg { return fg }
-            if bg == Z.ink || bg == Z.pink || bg == Z.violet || bg == Z.blue || bg == Z.red || bg == Z.green || bg == Z.greenFill || bg == Z.cyan || bg == Z.mint || bg == Z.orange {
-                return Z.paper
-            }
-            return Z.ink
+            if bg == Z.panel2 || bg == Z.track || bg == Z.lime { return Z.text }
+            return Z.paper
         }()
-        let shape = Parallelogram(slant: 4.5)
         Text(text)
-            .font(.system(size: size, weight: .black))
-            .tracking(0.2)
+            .font(.system(size: size, weight: .bold))
             .foregroundColor(autoFG)
             .lineLimit(1)
             .minimumScaleFactor(0.65)
             .padding(.horizontal, 10)
-            .padding(.vertical, 3.5)
-            .background(shape.fill(bg))
-            .overlay(shape.stroke(Z.ink.opacity(autoFG == Z.ink ? 0.12 : 0), lineWidth: 0.8))
+            .padding(.vertical, 4)
+            .background(Capsule().fill(bg))
             .fixedSize(horizontal: false, vertical: true)
     }
 }
 
-/// 輕量光暈標籤（Cult UI Halo Badge：低飽和柔光底＋同色細邊＋高對比字，避免色塊轟炸）
+/// 輕量光暈膠囊標籤（Cult UI Halo Badge：柔光底＋微透明細邊＋高可讀字色）
 struct HaloBadge: View {
     let text: String
     var color: Color = Z.ink
     var size: CGFloat = 11
 
     var body: some View {
-        let isLime = (color == Z.lime)
-        let shape = Parallelogram(slant: 4)
+        let tone = (color == Z.lime) ? Z.ink : color
         Text(text)
-            .font(.system(size: size, weight: .heavy))
-            .foregroundColor(isLime ? Z.ink : color)
+            .font(.system(size: size, weight: .semibold))
+            .foregroundColor(tone)
             .lineLimit(1)
             .minimumScaleFactor(0.65)
             .padding(.horizontal, 9.5)
             .padding(.vertical, 3.5)
-            .background(shape.fill(isLime ? Z.lime : color.opacity(0.10)))
-            .overlay(shape.stroke(isLime ? Z.ink.opacity(0.14) : color.opacity(0.24), lineWidth: 0.9))
+            .background(Capsule().fill(tone.opacity(0.095)))
+            .overlay(Capsule().stroke(tone.opacity(0.18), lineWidth: 0.75))
     }
 }
 
 struct SectionHeader: View {
     let title: String
     var badge: String? = nil
-    var accent: Color = Z.lime
+    var accent: Color = Z.ink
 
     var body: some View {
-        HStack(alignment: .center, spacing: 8) {
-            Circle()
-                .fill(accent == Z.lime ? Z.ink : accent)
-                .frame(width: 6, height: 6)
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text(title)
-                .font(.system(size: 15.5, weight: .black))
+                .font(.system(size: 16, weight: .bold))
                 .tracking(-0.2)
                 .foregroundColor(Z.text)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 4)
             if let badge = badge, !badge.isEmpty {
                 Text(badge)
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(.system(size: 11.5, weight: .medium))
                     .foregroundColor(Z.dim)
             }
         }
     }
 }
 
-/// 頁面頂部主標題：純粹字體排印張力，無多餘裝飾塊。
+/// 頁面頂部主標題：純粹大氣的呼吸感排印，無雜訊裝飾。
 struct ScreenHeader: View {
     let title: String
     let subtitle: String
-    var accent: Color = Z.lime
+    var accent: Color = Z.ink
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 5) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(title)
-                    .font(.system(size: 30, weight: .black))
-                    .tracking(-0.5)
-                    .foregroundColor(Z.text)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                Spacer(minLength: 0)
-            }
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title)
+                .font(.system(size: 29, weight: .bold))
+                .tracking(-0.6)
+                .foregroundColor(Z.text)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
             if !subtitle.isEmpty {
                 Text(subtitle)
-                    .font(.system(size: 12.5, weight: .semibold))
+                    .font(.system(size: 13, weight: .medium))
                     .foregroundColor(Z.dim)
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
             }
         }
-        .padding(.top, 6)
+        .padding(.top, 8)
         .padding(.bottom, 2)
     }
 }
 
-// MARK: - 表單與按鈕元件（Cult UI Texture Button & Halo Input）
+// MARK: - 表單與按鈕（Cult UI Texture Button & Soft Input）
 
 struct ZButton: View {
     let title: String
-    var color: Color = Z.lime
+    var color: Color = Z.ink
     var icon: String = "arrow.right"
     let action: () -> Void
 
     var body: some View {
-        let darkText = (color == Z.lime || color == Z.yellow || color == Z.yellowFill)
-        let outer = CutCornerShape.zzz(15)
-        let inner = CutCornerShape.zzz(12.5)
+        let fillTone = (color == Z.lime) ? Z.ink : color
+        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
         Button {
             Haptics.heavy()
             dismissKeyboard()
             action()
         } label: {
-            HStack(spacing: 12) {
+            HStack(spacing: 10) {
                 Text(title)
-                    .font(.system(size: 17.5, weight: .black))
-                    .tracking(-0.2)
+                    .font(.system(size: 16.5, weight: .semibold))
+                    .tracking(-0.1)
                 Spacer()
                 Image(systemName: icon)
-                    .font(.system(size: 15, weight: .black))
+                    .font(.system(size: 13.5, weight: .bold))
                     .frame(width: 28, height: 28)
-                    .background(
-                        CutCornerShape.zzz(7)
-                            .fill(darkText ? Z.ink.opacity(0.08) : Color.white.opacity(0.16))
-                    )
+                    .background(Circle().fill(Color.white.opacity(0.16)))
             }
-            .foregroundColor(darkText ? Z.ink : Z.paper)
+            .foregroundColor(Z.paper)
             .padding(.horizontal, 18)
-            .padding(.vertical, 12.5)
+            .padding(.vertical, 13)
             .background(
-                inner
-                    .fill(color)
+                shape
+                    .fill(fillTone)
                     .overlay(
-                        inner.fill(
-                            LinearGradient(colors: [Color.white.opacity(darkText ? 0.38 : 0.18), .clear],
-                                           startPoint: .top, endPoint: .center)
+                        shape.fill(
+                            LinearGradient(
+                                colors: [Color.white.opacity(0.16), .clear],
+                                startPoint: .top,
+                                endPoint: .center
+                            )
                         )
                     )
-                    .overlay(inner.stroke(Z.ink.opacity(darkText ? 0.14 : 0.08), lineWidth: 0.9))
+                    .shadow(color: fillTone.opacity(0.24), radius: 14, y: 6)
+                    .shadow(color: Color.black.opacity(0.06), radius: 2, y: 1)
             )
-            .padding(2.5)
-            .background(
-                outer
-                    .fill(Z.bezel.opacity(0.85))
-                    .shadow(color: Color.black.opacity(0.08), radius: 14, y: 5)
-                    .shadow(color: Color.black.opacity(0.03), radius: 2, y: 1)
+            .overlay(
+                shape.stroke(Color.white.opacity(0.14), lineWidth: 0.75)
             )
-            .overlay(outer.stroke(Z.ink.opacity(0.09), lineWidth: 1))
         }
         .buttonStyle(PressStyle())
     }
@@ -169,17 +152,17 @@ struct ZButton: View {
 struct ZTextField: View {
     let placeholder: String
     @Binding var text: String
-    var icon: String = "person.crop.square.fill"
-    var accent: Color = Z.green
+    var icon: String = "person.crop.circle"
+    var accent: Color = Z.ink
 
     var body: some View {
-        let shape = CutCornerShape.zzz(10)
+        let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
         HStack(spacing: 10) {
             Image(systemName: icon)
-                .font(.system(size: 15, weight: .semibold))
+                .font(.system(size: 15, weight: .medium))
                 .foregroundColor(Z.dim)
-            TextField("", text: $text, prompt: Text(placeholder).foregroundColor(Z.dim.opacity(0.75)))
-                .font(.system(size: 15.5, weight: .semibold))
+            TextField("", text: $text, prompt: Text(placeholder).foregroundColor(Z.dim2))
+                .font(.system(size: 15.5, weight: .medium))
                 .foregroundColor(Z.text)
                 .tint(Z.ink)
                 .submitLabel(.done)
@@ -190,16 +173,16 @@ struct ZTextField: View {
                     text = ""
                 } label: {
                     Image(systemName: "xmark.circle.fill")
-                        .font(.system(size: 15.5))
-                        .foregroundColor(Z.dim.opacity(0.65))
+                        .font(.system(size: 16))
+                        .foregroundColor(Z.dim2)
                 }
                 .buttonStyle(.plain)
             }
         }
-        .padding(.horizontal, 13)
-        .padding(.vertical, 11.5)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12.5)
         .background(shape.fill(Z.panel2))
-        .overlay(shape.stroke(Z.ink.opacity(0.08), lineWidth: 1))
+        .overlay(shape.stroke(Color.black.opacity(0.06), lineWidth: 0.85))
     }
 }
 
@@ -215,7 +198,7 @@ struct BirthWheel: View {
     }
 
     var body: some View {
-        let shape = CutCornerShape.zzz(12)
+        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
         DatePicker("", selection: $date, in: range, displayedComponents: .date)
             .datePickerStyle(.wheel)
             .labelsHidden()
@@ -224,7 +207,7 @@ struct BirthWheel: View {
             .colorScheme(.light)
             .frame(maxWidth: .infinity)
             .background(shape.fill(Z.panel2))
-            .overlay(shape.stroke(Z.ink.opacity(0.08), lineWidth: 1))
+            .overlay(shape.stroke(Color.black.opacity(0.055), lineWidth: 0.85))
     }
 }
 
@@ -233,27 +216,29 @@ struct CloseButton: View {
     let action: () -> Void
 
     var body: some View {
-        let shape = CutCornerShape(tl: 0, tr: 10, br: 0, bl: 10)
         Button {
             Haptics.tap()
             action()
         } label: {
             Image(systemName: icon)
-                .font(.system(size: 13.5, weight: .bold))
+                .font(.system(size: 13, weight: .semibold))
                 .foregroundColor(Z.text)
-                .frame(width: 36, height: 36)
-                .background(shape.fill(Z.panel))
-                .overlay(shape.stroke(Z.ink.opacity(0.10), lineWidth: 1))
-                .shadow(color: Color.black.opacity(0.04), radius: 6, y: 2)
+                .frame(width: 34, height: 34)
+                .background(
+                    Circle()
+                        .fill(Z.panel)
+                        .shadow(color: Color.black.opacity(0.06), radius: 8, y: 2)
+                )
+                .overlay(Circle().stroke(Color.black.opacity(0.07), lineWidth: 0.8))
         }
         .buttonStyle(PressStyle())
     }
 }
 
-// MARK: - 自適應關鍵詞標籤流（Cult UI Halo Chips，防長外語溢出）
+// MARK: - 自適應關鍵詞標籤流（Cult UI Soft Capsules，防長外語溢出）
 
 struct FlowLayout: Layout {
-    var spacing: CGFloat = 6
+    var spacing: CGFloat = 7
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let maxW = proposal.width ?? .infinity
@@ -292,31 +277,30 @@ struct FlowLayout: Layout {
 
 struct KeywordChips: View {
     let words: [String]
-    var color: Color = Z.lime
+    var color: Color = Z.ink
 
     var body: some View {
-        let tone = (color == Z.lime || color == Z.yellowFill || color == Z.panel2) ? Z.ink : color
-        FlowLayout(spacing: 6) {
+        let tone = (color == Z.lime || color == Z.panel2) ? Z.ink : color
+        FlowLayout(spacing: 7) {
             ForEach(Array(words.enumerated()), id: \.offset) { i, w in
                 let primary = i < 3
-                let shape = CutCornerShape(tl: 0, tr: 7, br: 0, bl: 7)
                 Text(w)
-                    .font(.system(size: 12.5, weight: primary ? .heavy : .medium))
-                    .foregroundColor(primary ? tone : Z.text.opacity(0.86))
-                    .padding(.horizontal, 10.5)
-                    .padding(.vertical, 5.5)
+                    .font(.system(size: 12.5, weight: primary ? .semibold : .medium))
+                    .foregroundColor(primary ? tone : Z.text.opacity(0.84))
+                    .padding(.horizontal, 11)
+                    .padding(.vertical, 6)
                     .background(
-                        shape.fill(primary ? tone.opacity(0.09) : Z.panel2)
+                        Capsule().fill(primary ? tone.opacity(0.095) : Z.panel2)
                     )
                     .overlay(
-                        shape.stroke(primary ? tone.opacity(0.24) : Z.ink.opacity(0.065), lineWidth: 0.9)
+                        Capsule().stroke(primary ? tone.opacity(0.20) : Color.black.opacity(0.05), lineWidth: 0.75)
                     )
             }
         }
     }
 }
 
-// MARK: - 頁面容器（支援點擊或滑動即收起鍵盤）
+// MARK: - 頁面容器（留白呼吸感，支援點擊或滑動收起鍵盤）
 
 struct ScreenScaffold<Content: View>: View {
     let content: Content
@@ -330,19 +314,20 @@ struct ScreenScaffold<Content: View>: View {
             VStack(alignment: .leading, spacing: 16) {
                 content
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 10)
-            .padding(.bottom, 118)
+            .padding(.horizontal, 18)
+            .padding(.top, 8)
+            .padding(.bottom, 114)
         }
         .scrollDismissesKeyboard(.immediately)
     }
 }
 
-// MARK: - 底欄專屬幾何向量圖標（統一線重、去除運程左右雜點）
+// MARK: - 底欄專屬精細向量圖標（統一 1.75pt 線重，運程無左右雜點）
 
 struct ZTabGlyph: View {
     let index: Int
     let color: Color
+    var active: Bool = false
 
     var body: some View {
         Canvas { ctx, sz in
@@ -350,110 +335,114 @@ struct ZTabGlyph: View {
             let h = sz.height
             let cx = w * 0.5
             let cy = h * 0.5
+            let lw: CGFloat = active ? 1.85 : 1.65
+            let strokeStyle = StrokeStyle(lineWidth: lw, lineCap: .round, lineJoin: .round)
 
             switch index {
             case 0:
-                // 今日：精工太陽星盤（實心圓核＋8道對稱短芒）
-                let rCore: CGFloat = 3.5
-                ctx.fill(Path(ellipseIn: CGRect(x: cx - rCore, y: cy - rCore, width: rCore * 2, height: rCore * 2)),
-                         with: .color(color))
+                // 今日：簡約日輪
+                let rCore: CGFloat = 3.6
+                let coreRect = CGRect(x: cx - rCore, y: cy - rCore, width: rCore * 2, height: rCore * 2)
+                if active {
+                    ctx.fill(Path(ellipseIn: coreRect), with: .color(color))
+                } else {
+                    ctx.stroke(Path(ellipseIn: coreRect), with: .color(color), style: strokeStyle)
+                }
                 for k in 0..<8 {
                     let a = Double(k) * (.pi / 4)
-                    let r0: CGFloat = 5.6
-                    let r1: CGFloat = 8.1
+                    let r0: CGFloat = 6.0
+                    let r1: CGFloat = 8.2
                     var ray = Path()
                     ray.move(to: CGPoint(x: cx + CGFloat(cos(a)) * r0, y: cy + CGFloat(sin(a)) * r0))
                     ray.addLine(to: CGPoint(x: cx + CGFloat(cos(a)) * r1, y: cy + CGFloat(sin(a)) * r1))
-                    ctx.stroke(ray, with: .color(color), style: StrokeStyle(lineWidth: 1.85, lineCap: .round))
+                    ctx.stroke(ray, with: .color(color), style: strokeStyle)
                 }
 
             case 1:
-                // 命盤：三層立體菱形疊盤
+                // 命盤：三層立體疊盤
                 var top = Path()
-                top.move(to: CGPoint(x: cx, y: 2.0))
-                top.addLine(to: CGPoint(x: w - 2.0, y: 6.4))
-                top.addLine(to: CGPoint(x: cx, y: 10.8))
-                top.addLine(to: CGPoint(x: 2.0, y: 6.4))
+                top.move(to: CGPoint(x: cx, y: 2.2))
+                top.addLine(to: CGPoint(x: w - 2.2, y: 6.4))
+                top.addLine(to: CGPoint(x: cx, y: 10.6))
+                top.addLine(to: CGPoint(x: 2.2, y: 6.4))
                 top.closeSubpath()
-                ctx.fill(top, with: .color(color))
+                if active {
+                    ctx.fill(top, with: .color(color))
+                } else {
+                    ctx.stroke(top, with: .color(color), style: strokeStyle)
+                }
 
-                for dy in [CGFloat(3.1), CGFloat(6.1)] {
+                for dy in [CGFloat(3.3), CGFloat(6.4)] {
                     var layer = Path()
-                    layer.move(to: CGPoint(x: 2.4, y: 6.4 + dy))
-                    layer.addLine(to: CGPoint(x: cx, y: 10.7 + dy))
-                    layer.addLine(to: CGPoint(x: w - 2.4, y: 6.4 + dy))
-                    ctx.stroke(layer, with: .color(color),
-                               style: StrokeStyle(lineWidth: 1.85, lineCap: .round, lineJoin: .round))
+                    layer.move(to: CGPoint(x: 2.6, y: 6.4 + dy))
+                    layer.addLine(to: CGPoint(x: cx, y: 10.5 + dy))
+                    layer.addLine(to: CGPoint(x: w - 2.6, y: 6.4 + dy))
+                    ctx.stroke(layer, with: .color(color), style: strokeStyle)
                 }
 
             case 2:
-                // 運程：時間區間標尺（保留雙豎線與中央區間塊，完全移除左右兩點）
-                let barStyle = StrokeStyle(lineWidth: 2.05, lineCap: .round)
-                var leftBar = Path()
-                leftBar.move(to: CGPoint(x: 3.1, y: 2.5))
-                leftBar.addLine(to: CGPoint(x: 3.1, y: h - 2.5))
-                ctx.stroke(leftBar, with: .color(color), style: barStyle)
+                // 運程：純淨雙軌區間標尺（完全無左右兩點）
+                var leftRail = Path()
+                leftRail.move(to: CGPoint(x: 3.4, y: 2.8))
+                leftRail.addLine(to: CGPoint(x: 3.4, y: h - 2.8))
+                ctx.stroke(leftRail, with: .color(color), style: strokeStyle)
 
-                var rightBar = Path()
-                rightBar.move(to: CGPoint(x: w - 3.1, y: 2.5))
-                rightBar.addLine(to: CGPoint(x: w - 3.1, y: h - 2.5))
-                ctx.stroke(rightBar, with: .color(color), style: barStyle)
+                var rightRail = Path()
+                rightRail.move(to: CGPoint(x: w - 3.4, y: 2.8))
+                rightRail.addLine(to: CGPoint(x: w - 3.4, y: h - 2.8))
+                ctx.stroke(rightRail, with: .color(color), style: strokeStyle)
 
-                let blockRect = CGRect(x: 5.8, y: cy - 2.7, width: w - 11.6, height: 5.4)
-                ctx.fill(Path(roundedRect: blockRect, cornerRadius: 1.8), with: .color(color))
+                let pillRect = CGRect(x: 6.2, y: cy - 2.5, width: w - 12.4, height: 5.0)
+                let pill = Path(roundedRect: pillRect, cornerRadius: 2.5)
+                if active {
+                    ctx.fill(pill, with: .color(color))
+                } else {
+                    ctx.stroke(pill, with: .color(color), style: strokeStyle)
+                }
 
             case 3:
-                // 合盤：雙人幾何剪影
-                let r1: CGFloat = 2.85
-                let c1 = CGPoint(x: cx - 2.3, y: 5.5)
-                ctx.fill(Path(ellipseIn: CGRect(x: c1.x - r1, y: c1.y - r1, width: r1 * 2, height: r1 * 2)),
-                         with: .color(color))
-                var b1 = Path()
-                b1.move(to: CGPoint(x: 1.6, y: 15.6))
-                b1.addQuadCurve(to: CGPoint(x: 11.8, y: 15.6), control: CGPoint(x: c1.x, y: 9.0))
-                b1.closeSubpath()
-                ctx.fill(b1, with: .color(color))
-
-                let r2: CGFloat = 2.35
-                let c2 = CGPoint(x: cx + 3.7, y: 6.2)
-                ctx.fill(Path(ellipseIn: CGRect(x: c2.x - r2, y: c2.y - r2, width: r2 * 2, height: r2 * 2)),
-                         with: .color(color.opacity(0.82)))
-                var b2 = Path()
-                b2.move(to: CGPoint(x: 10.2, y: 15.6))
-                b2.addQuadCurve(to: CGPoint(x: 16.8, y: 15.6), control: CGPoint(x: c2.x + 0.3, y: 10.0))
-                b2.closeSubpath()
-                ctx.fill(b2, with: .color(color.opacity(0.82)))
+                // 合盤：交契雙環（簡約高級幾何合盤符號）
+                let r: CGFloat = 5.1
+                let leftCircle = CGRect(x: cx - 3.0 - r, y: cy - r, width: r * 2, height: r * 2)
+                let rightCircle = CGRect(x: cx + 3.0 - r, y: cy - r, width: r * 2, height: r * 2)
+                ctx.stroke(Path(ellipseIn: leftCircle), with: .color(color), style: strokeStyle)
+                ctx.stroke(Path(ellipseIn: rightCircle), with: .color(color), style: strokeStyle)
 
             default:
-                // 設定：三軌戰術推桿
-                let ys: [CGFloat] = [4.0, 9.0, 14.0]
-                let knobs: [CGFloat] = [6.2, 12.2, 7.6]
+                // 設定：三軌簡約推桿
+                let ys: [CGFloat] = [4.4, 9.5, 14.6]
+                let knobs: [CGFloat] = [6.6, 12.8, 8.0]
+                let kr: CGFloat = 1.9
                 for i in 0..<3 {
                     let y = ys[i]
                     let kx = knobs[i]
-                    var line1 = Path()
-                    line1.move(to: CGPoint(x: 2.2, y: y))
-                    line1.addLine(to: CGPoint(x: kx - 2.3, y: y))
-                    ctx.stroke(line1, with: .color(color), style: StrokeStyle(lineWidth: 1.8, lineCap: .round))
+                    var l1 = Path()
+                    l1.move(to: CGPoint(x: 2.4, y: y))
+                    l1.addLine(to: CGPoint(x: kx - kr - 0.6, y: y))
+                    ctx.stroke(l1, with: .color(color), style: strokeStyle)
 
-                    var line2 = Path()
-                    line2.move(to: CGPoint(x: kx + 2.3, y: y))
-                    line2.addLine(to: CGPoint(x: w - 2.2, y: y))
-                    ctx.stroke(line2, with: .color(color), style: StrokeStyle(lineWidth: 1.8, lineCap: .round))
+                    var l2 = Path()
+                    l2.move(to: CGPoint(x: kx + kr + 0.6, y: y))
+                    l2.addLine(to: CGPoint(x: w - 2.4, y: y))
+                    ctx.stroke(l2, with: .color(color), style: strokeStyle)
 
-                    let kr = CGRect(x: kx - 1.65, y: y - 2.05, width: 3.3, height: 4.1)
-                    ctx.fill(Path(roundedRect: kr, cornerRadius: 1.0), with: .color(color))
+                    let kRect = CGRect(x: kx - kr, y: y - kr, width: kr * 2, height: kr * 2)
+                    if active {
+                        ctx.fill(Path(ellipseIn: kRect), with: .color(color))
+                    } else {
+                        ctx.stroke(Path(ellipseIn: kRect), with: .color(color), style: strokeStyle)
+                    }
                 }
             }
         }
-        .frame(width: 18, height: 18)
+        .frame(width: 19, height: 19)
     }
 }
 
-// MARK: - 空洞星芒白晝盤徽記（與 App 圖標 13 號一致）
+// MARK: - 註冊頁星盤徽記（與 13 號圖標呼應）
 
 struct DialCrest: View {
-    var size: CGFloat = 104
+    var size: CGFloat = 96
 
     private func star4(center c: CGPoint, outer: CGFloat, inner: CGFloat) -> Path {
         var p = Path()
@@ -469,24 +458,20 @@ struct DialCrest: View {
 
     var body: some View {
         Canvas { ctx, sz in
-            let c = CGPoint(x: sz.width / 2 - 1.5, y: sz.height / 2 - 1.5)
+            let c = CGPoint(x: sz.width / 2 - 1, y: sz.height / 2 - 1)
             let r = min(sz.width, sz.height) / 2 - 5
 
-            // 電綠錯位底影
-            let shRect = CGRect(x: c.x - r + 4, y: c.y - r + 4, width: r * 2, height: r * 2)
+            let shRect = CGRect(x: c.x - r + 3.5, y: c.y - r + 3.5, width: r * 2, height: r * 2)
             ctx.fill(Path(ellipseIn: shRect), with: .color(Z.lime))
 
-            // 純白錶盤與曜墨外圈
             let outerRect = CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2)
             ctx.fill(Path(ellipseIn: outerRect), with: .color(Z.panel))
-            ctx.stroke(Path(ellipseIn: outerRect), with: .color(Z.ink), lineWidth: r * 0.068)
+            ctx.stroke(Path(ellipseIn: outerRect), with: .color(Z.ink), lineWidth: r * 0.065)
 
-            // 內精密細環
             let ringR = r * 0.80
             ctx.stroke(Path(ellipseIn: CGRect(x: c.x - ringR, y: c.y - ringR, width: ringR * 2, height: ringR * 2)),
                        with: .color(Z.line), lineWidth: 1.0)
 
-            // 十二宮方位刻度
             for k in 0..<12 {
                 let a = -Double.pi / 2 + Double(k) * (.pi / 6)
                 let cardinal = (k % 3 == 0)
@@ -496,21 +481,20 @@ struct DialCrest: View {
                 tick.move(to: CGPoint(x: c.x + CGFloat(cos(a)) * r0, y: c.y + CGFloat(sin(a)) * r0))
                 tick.addLine(to: CGPoint(x: c.x + CGFloat(cos(a)) * r1, y: c.y + CGFloat(sin(a)) * r1))
                 ctx.stroke(tick, with: .color(Z.ink),
-                           style: StrokeStyle(lineWidth: cardinal ? r * 0.056 : r * 0.034, lineCap: .round))
+                           style: StrokeStyle(lineWidth: cardinal ? r * 0.054 : r * 0.032, lineCap: .round))
             }
 
-            // 空洞四角星芒（玫紅故障錯位＋曜墨外星＋電綠內星＋軸心點）
-            let sOut = r * 0.63
+            let sOut = r * 0.62
             let sIn = r * 0.19
-            ctx.fill(star4(center: CGPoint(x: c.x + r * 0.055, y: c.y + r * 0.055), outer: sOut, inner: sIn),
+            ctx.fill(star4(center: CGPoint(x: c.x + r * 0.05, y: c.y + r * 0.05), outer: sOut, inner: sIn),
                      with: .color(Z.pink))
             ctx.fill(star4(center: c, outer: sOut, inner: sIn), with: .color(Z.ink))
-            ctx.fill(star4(center: c, outer: r * 0.35, inner: r * 0.108), with: .color(Z.lime))
-            let pr = r * 0.045
+            ctx.fill(star4(center: c, outer: r * 0.34, inner: r * 0.105), with: .color(Z.lime))
+            let pr = r * 0.044
             ctx.fill(Path(ellipseIn: CGRect(x: c.x - pr, y: c.y - pr, width: pr * 2, height: pr * 2)),
                      with: .color(Z.ink))
         }
         .frame(width: size, height: size)
-        .shadow(color: Color.black.opacity(0.08), radius: 10, y: 4)
+        .shadow(color: Color.black.opacity(0.08), radius: 14, y: 6)
     }
 }
